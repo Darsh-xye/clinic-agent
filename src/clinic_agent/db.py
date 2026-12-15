@@ -5,6 +5,7 @@ they never open connections themselves and tests can pass in their own instance.
 """
 
 from dataclasses import dataclass
+from datetime import time
 from types import TracebackType
 from typing import Self
 
@@ -107,3 +108,30 @@ class Database:
             )
             row = await cur.fetchone()
             return row[0] if row else None
+
+    async def doctor_hours(self, clinic_id: int) -> dict[int, list[tuple[int, time, time]]]:
+        """Weekly hours per doctor: {doctor_id: [(weekday, start, end), ...]},
+        weekday 0 = Monday."""
+        async with self._pool.connection() as conn:
+            cur = await conn.execute(
+                """
+                SELECT s.doctor_id, s.weekday, s.start_time, s.end_time
+                FROM doctor_schedule s JOIN doctors d ON d.id = s.doctor_id
+                WHERE d.clinic_id = %s AND d.active
+                ORDER BY s.doctor_id, s.weekday, s.start_time
+                """,
+                (clinic_id,),
+            )
+            hours: dict[int, list[tuple[int, time, time]]] = {}
+            for doctor_id, weekday, start, end in await cur.fetchall():
+                hours.setdefault(doctor_id, []).append((weekday, start, end))
+            return hours
+
+    async def list_faq(self, clinic_id: int) -> dict[str, str]:
+        """Every FAQ fact for the clinic, as {topic: fact}."""
+        async with self._pool.connection() as conn:
+            cur = await conn.execute(
+                "SELECT topic, fact FROM clinic_faq WHERE clinic_id = %s ORDER BY topic",
+                (clinic_id,),
+            )
+            return dict(await cur.fetchall())

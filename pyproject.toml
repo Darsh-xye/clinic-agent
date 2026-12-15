@@ -9,7 +9,13 @@ dependencies = [
     "psycopg-pool>=3.2",
     "pydantic>=2.9",
     "pydantic-settings>=2.6",
+    "langgraph>=1.3.3",
+    "langchain-core>=1.9.5",
+    "langchain-groq>=1.2.1",
 ]
+
+[project.scripts]
+clinic-agent = "clinic_agent.cli:main"
 
 [dependency-groups]
 dev = [
@@ -31,6 +37,7 @@ asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 markers = [
     "db: needs a running Postgres (skipped if it can't connect)",
+    "live: calls the real Groq API (skipped without GROQ_API_KEY)",
 ]
 
 [tool.ruff]

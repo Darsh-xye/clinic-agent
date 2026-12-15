@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,6 +11,11 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql://clinic:clinic@localhost:5432/clinic"
     clinic_id: int = 1
+
+    # LLM. The key is only needed to talk to the agent for real; tests use a stub.
+    groq_api_key: SecretStr | None = None
+    groq_model: str = "llama-3.3-70b-versatile"
+    llm_timeout_s: float = 5.0
 
 
 @lru_cache
