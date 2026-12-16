@@ -1,14 +1,15 @@
 """Async Postgres access.
 
-Graph nodes get a `Database` through LangGraph's runtime context (Phase 1, PR 2), so
-they never open connections themselves and tests can pass in their own instance.
+Graph nodes get a `Database` through LangGraph's runtime context, so they never open
+connections themselves and tests can pass in their own instance.
 """
 
 from dataclasses import dataclass
-from datetime import time
+from datetime import datetime, time
 from types import TracebackType
 from typing import Self
 
+from psycopg.errors import UniqueViolation
 from psycopg.rows import class_row
 from psycopg_pool import AsyncConnectionPool
 
@@ -30,6 +31,21 @@ class Doctor:
     name: str
     specialty: str
     fee_inr: int
+
+
+@dataclass(frozen=True)
+class Booking:
+    id: int
+    doctor_id: int
+    doctor_name: str
+    patient_name: str
+    slot_start: datetime
+
+
+def last_10_digits(phone: str) -> str:
+    """Phone numbers are compared on their last 10 digits, so "+91 98000 00001",
+    "09800000001" and "9800000001" are the same caller."""
+    return "".join(c for c in phone if c.isdigit())[-10:]
 
 
 class Database:
@@ -126,3 +142,77 @@ class Database:
                 (clinic_id,),
             )
             return dict(await cur.fetchall())
+
+    # ---------- Bookings ----------
+
+    async def booked_slots(self, doctor_id: int, start: datetime, end: datetime) -> set[datetime]:
+        """Start times of the doctor's confirmed bookings between start and end."""
+        async with self._pool.connection() as conn:
+            cur = await conn.execute(
+                """
+                SELECT slot_start FROM bookings
+                WHERE doctor_id = %s AND status = 'confirmed'
+                  AND slot_start >= %s AND slot_start < %s
+                """,
+                (doctor_id, start, end),
+            )
+            return {row[0] for row in await cur.fetchall()}
+
+    async def create_booking(
+        self,
+        clinic_id: int,
+        doctor_id: int,
+        patient_name: str,
+        patient_phone: str,
+        slot_start: datetime,
+        call_id: str,
+    ) -> int | None:
+        """Returns the new booking's id, or None if someone else just took the slot."""
+        async with self._pool.connection() as conn:
+            try:
+                cur = await conn.execute(
+                    """
+                    INSERT INTO bookings
+                        (clinic_id, doctor_id, patient_name, patient_phone, slot_start, call_id)
+                    VALUES (%s, %s, %s, %s, %s, %s) RETURNING id
+                    """,
+                    (clinic_id, doctor_id, patient_name, patient_phone, slot_start, call_id),
+                )
+            except UniqueViolation:  # the bookings_one_per_slot index said no
+                return None
+            return (await cur.fetchone())[0]
+
+    async def find_bookings(self, clinic_id: int, phone: str, after: datetime) -> list[Booking]:
+        """Confirmed bookings made with this phone number, starting after `after`."""
+        async with self._pool.connection() as conn:
+            cur = conn.cursor(row_factory=class_row(Booking))
+            await cur.execute(
+                r"""
+                SELECT b.id, b.doctor_id, d.name AS doctor_name, b.patient_name, b.slot_start
+                FROM bookings b JOIN doctors d ON d.id = b.doctor_id
+                WHERE b.clinic_id = %s AND b.status = 'confirmed' AND b.slot_start > %s
+                  AND right(regexp_replace(b.patient_phone, '\D', '', 'g'), 10) = %s
+                ORDER BY b.slot_start
+                """,
+                (clinic_id, after, last_10_digits(phone)),
+            )
+            return await cur.fetchall()
+
+    async def move_booking(self, booking_id: int, slot_start: datetime) -> bool:
+        """Reschedule. False if the new slot was just taken."""
+        async with self._pool.connection() as conn:
+            try:
+                await conn.execute(
+                    "UPDATE bookings SET slot_start = %s, updated_at = now() WHERE id = %s",
+                    (slot_start, booking_id),
+                )
+            except UniqueViolation:
+                return False
+            return True
+
+    async def cancel_booking(self, booking_id: int) -> None:
+        async with self._pool.connection() as conn:
+            await conn.execute(
+                "UPDATE bookings SET status = 'cancelled', updated_at = now() WHERE id = %s",
+                (booking_id,),
+            )

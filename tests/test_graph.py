@@ -141,12 +141,11 @@ async def test_emergency_still_answered_when_llm_is_down(graph):
 # ---------- handoff ----------
 
 
-@pytest.mark.parametrize("intent", ["book", "reschedule", "cancel", "staff"])
-async def test_handoff_intents_go_to_front_desk(graph, intent):
-    llm = StubLLM((intent, "hinglish"))
+async def test_asking_for_a_person_goes_to_front_desk(graph):
+    llm = StubLLM(("staff", "hinglish"))
     call = await started_call(graph, llm)
 
-    await call.say("...")
+    await call.say("kisi se baat karao")
 
     assert "connecting them to the front desk" in llm.last_reply_prompt
     assert call.ended

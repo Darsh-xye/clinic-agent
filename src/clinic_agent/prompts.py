@@ -4,7 +4,7 @@ The only fixed sentences are the two FALLBACK lines, used when the LLM itself is
 unreachable, so the caller is never left in silence.
 """
 
-from datetime import time
+from datetime import date, time, timedelta
 
 from clinic_agent.db import Clinic, Doctor
 from clinic_agent.llm import Lang
@@ -37,7 +37,8 @@ Your words are read aloud by text-to-speech, so:
 
 
 ROUTER = """You route the turns of a phone call to a clinic's receptionist.
-Decide the intent of the caller's LATEST message, and the language they used in it.
+Decide the intent of the caller's LATEST message and the language they used in it, and
+copy out any booking details they have given.
 
 Intents:
 - faq: a question about the clinic: timings, fees, doctors, address, payment, parking.
@@ -49,17 +50,57 @@ Intents:
   heavy bleeding, accident, poisoning, seizure, suicidal thoughts.
   "papa ko saans nahi aa rahi", "accident ho gaya hai"
 - staff: asks for a person, reception, or the doctor personally. "kisi se baat karao"
+- goodbye: wants to end the call. "bas itna hi", "thank you, bye", "theek hai rakhti hoon"
 - other: only a greeting ("hello?"), unclear, unrelated, or empty.
 
 If the message could be an emergency, choose emergency.
+{task}
+Booking details (fill only what the caller said; otherwise null):
+- doctor: copy the exact name from this list, matching by name or by what they need
+  (skin problem -> Dermatologist, child -> Pediatrician, fever or general -> General Physician):
+{doctors}
+- date as YYYY-MM-DD. Today is {today}. The next days are: {next_days}.
+  "aaj" = today, "kal" = tomorrow, "parso" = the day after tomorrow.
+- time as 24-hour HH:MM. "subah 10 baje" = 10:00, "shaam 5 baje" = 17:00,
+  "dopahar 2 baje" = 14:00. "5 baje" alone at a clinic usually means 17:00.
+  If they pick one of the times the receptionist offered ("pehla wala", "10:15 wala"),
+  put that time.
+- part_of_day if they gave only that: subah = morning, dopahar = afternoon, shaam = evening.
 
 Language: en for English, hi for Hindi or Devanagari, hinglish for Hindi and English mixed
 in Roman script. If the latest message is too short to tell ("ok", "haan", "hello"),
 keep the language used so far: {current_lang}."""
 
 
-def router(current_lang: Lang) -> str:
-    return ROUTER.format(current_lang=current_lang)
+def router(
+    current_lang: Lang,
+    today: date,
+    doctors: list[Doctor],
+    flow: str | None,
+    awaiting_confirm: bool,
+) -> str:
+    task = ""
+    if flow:
+        task = (
+            f"\nThe caller is in the middle of this task: {flow}. If they are answering the "
+            f"receptionist's question (a name, a doctor, a date, a time, a choice of slot), "
+            f"the intent is {flow}.\n"
+        )
+    if awaiting_confirm:
+        task += (
+            "The receptionist just asked them to confirm. Set confirms: true if they agree, "
+            "false if they don't. If they ask for a different time or date, confirms is "
+            "false and fill in the new time or date.\n"
+        )
+    return ROUTER.format(
+        task=task,
+        doctors="\n".join(f"    {d.name} ({d.specialty})" for d in doctors),
+        today=f"{today:%A} {today.isoformat()}",
+        next_days=", ".join(
+            f"{d:%A} {d.isoformat()}" for d in (today + timedelta(days=i) for i in range(1, 8))
+        ),
+        current_lang=current_lang,
+    )
 
 
 def greet(clinic: Clinic, lang: Lang) -> str:
@@ -105,10 +146,6 @@ def emergency(clinic: Clinic, lang: Lang) -> str:
 
 
 _HANDOFF_REASON = {
-    "book": "They want to book an appointment. Booking over this call isn't ready yet; "
-    "the front desk will book it for them.",
-    "reschedule": "They want to reschedule. The front desk will do it for them.",
-    "cancel": "They want to cancel an appointment. The front desk will do it for them.",
     "staff": "They asked to speak to a person.",
     "other": "You couldn't understand what they need after a few tries.",
 }
@@ -130,6 +167,65 @@ def clarify(clinic: Clinic, lang: Lang) -> str:
         "receptionist handles. Politely ask them to say it again, and mention you can help "
         "with appointments, timings, fees and doctors."
     )
+
+
+def goodbye(clinic: Clinic, lang: Lang) -> str:
+    return _persona(clinic, lang) + "\n\nThe caller is ending the call. Thank them and say bye."
+
+
+# ---------- Booking ----------
+
+
+def collect(clinic: Clinic, lang: Lang, flow: str, missing: list[str], note: str | None) -> str:
+    task = {"book": "book an appointment", "reschedule": "move their appointment"}[flow]
+    return _with_note(
+        _persona(clinic, lang)
+        + f"\n\nThe caller wants to {task}. Ask them for: {', '.join(missing)}. "
+        "Ask for at most two things at once.",
+        note,
+    )
+
+
+def find_booking(clinic: Clinic, lang: Lang, flow: str, situation: str) -> str:
+    task = {"reschedule": "move", "cancel": "cancel"}[flow]
+    return _persona(clinic, lang) + f"\n\nThe caller wants to {task} an appointment. {situation}"
+
+
+def offer_slots(clinic: Clinic, lang: Lang, doctor: str, slots: list[str], note: str | None) -> str:
+    return _with_note(
+        _persona(clinic, lang)
+        + f"\n\nOffer the caller these free times with {doctor}, and ask which one suits "
+        f"them: {'; '.join(slots)}. Say the day once, then the times.",
+        note,
+    )
+
+
+def no_slots(clinic: Clinic, lang: Lang, doctor: str) -> str:
+    return (
+        _persona(clinic, lang)
+        + f"\n\n{doctor} has no free time in the next two weeks. Say sorry, and offer to "
+        "book with another doctor or connect them to the front desk."
+    )
+
+
+def ask_confirm(clinic: Clinic, lang: Lang, flow: str, details: str) -> str:
+    action = {"book": "book", "reschedule": "move the appointment to", "cancel": "cancel"}[flow]
+    return (
+        _persona(clinic, lang)
+        + f"\n\nRead back the details and ask the caller to confirm. You are about to "
+        f"{action}: {details}. End with a short yes/no question."
+    )
+
+
+def booking_done(clinic: Clinic, lang: Lang, what_happened: str) -> str:
+    return (
+        _persona(clinic, lang)
+        + f"\n\n{what_happened} Tell the caller, then ask if there is anything else."
+    )
+
+
+def _with_note(prompt: str, note: str | None) -> str:
+    return prompt + (f"\nAlso tell the caller: {note}" if note else "")
 
 
 def _format_hours(slots: list[tuple[int, time, time]]) -> str:
