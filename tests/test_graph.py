@@ -7,14 +7,12 @@ holds, and what the LLM was told.
 from datetime import time
 
 import pytest
+from stub_llm import StubLLM
 
+from clinic_agent import prompts
 from clinic_agent.call import Call
 from clinic_agent.db import Clinic, Doctor
-from clinic_agent.graph import prompts
-from clinic_agent.graph.builder import build_graph
-from clinic_agent.graph.context import Context
-from clinic_agent.llm import LLMError
-from clinic_agent.llm.stub import StubLLM
+from clinic_agent.graph import Context, build_graph
 
 CLINIC = Clinic(
     id=1,
@@ -49,10 +47,6 @@ async def started_call(graph, llm, call_id="call-1") -> Call:
     return call
 
 
-def replies(llm: StubLLM) -> list[str]:
-    return [c.system for c in llm.calls if c.kind == "reply"]
-
-
 # ---------- greet ----------
 
 
@@ -63,14 +57,14 @@ async def test_greeting_is_written_by_the_llm(graph):
     assert call.state["messages"][-1].text == "reply 1"
     assert "Shanti Family Clinic" in llm.last_reply_prompt
     assert "Hinglish" in llm.last_reply_prompt  # clinic's default language
-    assert [c.kind for c in llm.calls] == ["reply"]  # no router before the caller speaks
+    assert [c[0] for c in llm.calls] == ["reply"]  # no router before the caller speaks
 
 
 # ---------- faq ----------
 
 
 async def test_faq_answers_from_database_facts(graph):
-    llm = StubLLM.routing(("faq", "hinglish"))
+    llm = StubLLM(("faq", "hinglish"))
     call = await started_call(graph, llm)
 
     answer = await call.say("Dr. Sharma ki fees kitni hai?")
@@ -85,7 +79,7 @@ async def test_faq_answers_from_database_facts(graph):
 
 
 async def test_reply_follows_the_callers_language(graph):
-    llm = StubLLM.routing(("faq", "en"))
+    llm = StubLLM(("faq", "en"))
     call = await started_call(graph, llm)
 
     await call.say("What are your timings?")
@@ -95,7 +89,7 @@ async def test_reply_follows_the_callers_language(graph):
 
 
 async def test_conversation_continues_over_several_turns(graph):
-    llm = StubLLM.routing(("faq", "hinglish"), ("faq", "hinglish"))
+    llm = StubLLM(("faq", "hinglish"), ("faq", "hinglish"))
     call = await started_call(graph, llm)
 
     await call.say("fees kitni hai?")
@@ -104,7 +98,7 @@ async def test_conversation_continues_over_several_turns(graph):
     # greeting + 2 x (caller + agent)
     assert len(call.state["messages"]) == 5
     # the router saw the earlier turns too
-    router_input = [c for c in llm.calls if c.kind == "route"][-1].messages
+    router_input = llm.calls_of("route")[-1][2]
     assert [m.text for m in router_input if m.type == "human"] == ["fees kitni hai?", "aur timing?"]
 
 
@@ -112,7 +106,7 @@ async def test_conversation_continues_over_several_turns(graph):
 
 
 async def test_router_can_detect_emergency(graph):
-    llm = StubLLM.routing(("emergency", "hinglish"))
+    llm = StubLLM(("emergency", "hinglish"))
     call = await started_call(graph, llm)
 
     await call.say("mere papa gir gaye aur uth nahi rahe")
@@ -128,7 +122,7 @@ async def test_emergency_keywords_skip_the_router(graph):
 
     await call.say("papa ko saans nahi aa rahi")
 
-    assert [c.kind for c in llm.calls] == ["reply", "reply"]
+    assert [c[0] for c in llm.calls] == ["reply", "reply"]
     assert call.state["intent"] == "emergency"
     assert call.ended
 
@@ -149,7 +143,7 @@ async def test_emergency_still_answered_when_llm_is_down(graph):
 
 @pytest.mark.parametrize("intent", ["book", "reschedule", "cancel", "staff"])
 async def test_handoff_intents_go_to_front_desk(graph, intent):
-    llm = StubLLM.routing((intent, "hinglish"))
+    llm = StubLLM((intent, "hinglish"))
     call = await started_call(graph, llm)
 
     await call.say("...")
@@ -159,7 +153,7 @@ async def test_handoff_intents_go_to_front_desk(graph, intent):
 
 
 async def test_say_after_call_ended_is_an_error(graph):
-    llm = StubLLM.routing(("staff", "en"))
+    llm = StubLLM(("staff", "en"))
     call = await started_call(graph, llm)
     await call.say("let me talk to someone")
 
@@ -171,7 +165,7 @@ async def test_say_after_call_ended_is_an_error(graph):
 
 
 async def test_unclear_turns_ask_again_then_hand_off(graph):
-    llm = StubLLM.routing(("other", "hinglish"), ("other", "hinglish"), ("other", "hinglish"))
+    llm = StubLLM(("other", "hinglish"), ("other", "hinglish"), ("other", "hinglish"))
     call = await started_call(graph, llm)
 
     await call.say("hmm")
@@ -188,7 +182,7 @@ async def test_unclear_turns_ask_again_then_hand_off(graph):
 
 
 async def test_understood_turn_resets_misses(graph):
-    llm = StubLLM.routing(("other", "hinglish"), ("faq", "hinglish"))
+    llm = StubLLM(("other", "hinglish"), ("faq", "hinglish"))
     call = await started_call(graph, llm)
 
     await call.say("hmm")
@@ -198,7 +192,7 @@ async def test_understood_turn_resets_misses(graph):
 
 
 async def test_router_failure_asks_caller_again(graph):
-    llm = StubLLM.routing(LLMError("timeout"))
+    llm = StubLLM(TimeoutError("timeout"))
     call = await started_call(graph, llm)
 
     await call.say("fees?")
@@ -209,7 +203,7 @@ async def test_router_failure_asks_caller_again(graph):
 
 
 async def test_llm_down_gives_fallback_and_transfers(graph):
-    llm = StubLLM.routing(("faq", "hinglish"))
+    llm = StubLLM(("faq", "hinglish"))
     call = await started_call(graph, llm)
     llm.fail_replies = True
 
@@ -223,7 +217,7 @@ async def test_llm_down_gives_fallback_and_transfers(graph):
 
 
 async def test_each_call_has_its_own_memory(graph):
-    llm = StubLLM.routing(("faq", "hinglish"))
+    llm = StubLLM(("faq", "hinglish"))
     first = await started_call(graph, llm, call_id="call-A")
     await first.say("fees kitni hai?")
 
@@ -238,7 +232,7 @@ async def test_each_call_has_its_own_memory(graph):
 
 @pytest.mark.db
 async def test_faq_with_real_database(graph, db):
-    llm = StubLLM.routing(("faq", "hinglish"))
+    llm = StubLLM(("faq", "hinglish"))
     clinic = await db.get_clinic(1)
     call = Call(graph, Context(llm=llm, db=db, clinic=clinic), "call-db")
     await call.start()

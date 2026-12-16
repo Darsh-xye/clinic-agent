@@ -7,9 +7,9 @@ A failure here means the prompt (or the model) needs work, not that the graph is
 import pytest
 from langchain_core.messages import HumanMessage
 
+from clinic_agent import prompts
 from clinic_agent.config import get_settings
-from clinic_agent.graph import prompts
-from clinic_agent.llm.groq import GroqLLM
+from clinic_agent.llm import GroqLLM
 
 settings = get_settings()
 KEY = settings.groq_api_key.get_secret_value() if settings.groq_api_key else ""

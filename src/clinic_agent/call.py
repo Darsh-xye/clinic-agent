@@ -5,16 +5,14 @@ way: start() when the call connects, say() for each caller turn.
 """
 
 from langchain_core.messages import HumanMessage
-from langgraph.graph.state import CompiledStateGraph
 
-from clinic_agent.graph.context import Context
-from clinic_agent.graph.state import CallState, new_call
+from clinic_agent.graph import CallState, Context, new_call
 
 
 class Call:
     def __init__(
         self,
-        graph: CompiledStateGraph,
+        graph,
         context: Context,
         call_id: str,
         caller_phone: str | None = None,

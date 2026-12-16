@@ -83,13 +83,13 @@ START ─► entry ─┬─ no messages yet ──────► greet ──�
 | `handoff` | reply | Connects to the front desk (booking requests too, until Phase 2) |
 | `clarify` | reply | Asks again; after 2 misses in a row, hands off |
 
-- **Emergency keywords** (`graph/safety.py`) send the call straight to `emergency`,
+- **Emergency keywords** (`safety.py`) send the call straight to `emergency`,
   without waiting for the router. They never speak; the LLM still writes the reply.
 - **If the LLM is down**, the agent says one fixed fallback line and transfers the
-  call (`graph/prompts.py`), so the caller never hears silence.
-- **State** (`graph/state.py`) is the call's memory, saved after every turn under the
-  call's id. **Context** (`graph/context.py`) holds the LLM, database and clinic,
-  passed to every node and never saved.
+  call (`prompts.py`), so the caller never hears silence.
+- **State** (`CallState` in `graph.py`) is the call's memory, saved after every turn
+  under the call's id. **Context** holds the LLM, database and clinic, passed to every
+  node and never saved.
 
 ## Layout
 
@@ -100,20 +100,14 @@ db/
 src/clinic_agent/
   config.py            settings from env / .env
   db.py                async Postgres queries (connection pool)
-  llm/
-    base.py            LLM interface + RouteDecision
-    groq.py            Groq client
-    stub.py            scripted LLM for tests
-  graph/
-    state.py           CallState
-    context.py         Context: llm, db, clinic
-    prompts.py         instructions for every node
-    safety.py          emergency keyword check
-    nodes.py           nodes + routing functions
-    builder.py         wires the graph, adds the checkpointer
+  llm.py               RouteDecision + Groq client
+  prompts.py           instructions for every node
+  safety.py            emergency keyword check
+  graph.py             the agent, top to bottom: state, context, nodes, wiring
   call.py              one phone call = one thread
   cli.py               terminal chat
 tests/
+  stub_llm.py          scripted fake LLM, used by the graph tests
 ```
 
 ## Database notes

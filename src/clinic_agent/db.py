@@ -100,15 +100,6 @@ class Database:
             )
             return await cur.fetchall()
 
-    async def get_faq(self, clinic_id: int, topic: str) -> str | None:
-        async with self._pool.connection() as conn:
-            cur = await conn.execute(
-                "SELECT fact FROM clinic_faq WHERE clinic_id = %s AND topic = %s",
-                (clinic_id, topic),
-            )
-            row = await cur.fetchone()
-            return row[0] if row else None
-
     async def doctor_hours(self, clinic_id: int) -> dict[int, list[tuple[int, time, time]]]:
         """Weekly hours per doctor: {doctor_id: [(weekday, start, end), ...]},
         weekday 0 = Monday."""

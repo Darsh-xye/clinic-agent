@@ -8,9 +8,8 @@ import uuid
 from clinic_agent.call import Call
 from clinic_agent.config import get_settings
 from clinic_agent.db import Database
-from clinic_agent.graph.builder import build_graph
-from clinic_agent.graph.context import Context
-from clinic_agent.llm.groq import GroqLLM
+from clinic_agent.graph import Context, build_graph
+from clinic_agent.llm import GroqLLM
 
 
 async def chat(show_state: bool) -> int:

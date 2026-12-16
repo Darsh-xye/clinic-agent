@@ -1,6 +1,6 @@
 import pytest
 
-from clinic_agent.graph.safety import sounds_like_emergency
+from clinic_agent.safety import sounds_like_emergency
 
 
 @pytest.mark.parametrize(
