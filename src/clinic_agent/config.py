@@ -14,7 +14,8 @@ class Settings(BaseSettings):
 
     # LLM. The key is only needed to talk to the agent for real; tests use a stub.
     groq_api_key: SecretStr | None = None
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
+    groq_reasoning_effort: str | None = "low"  # gpt-oss only: low, medium or high
     llm_timeout_s: float = 5.0
 
 

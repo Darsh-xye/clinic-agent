@@ -5,6 +5,9 @@
 Run these after changing a prompt or the model. A failure means the prompt (or the
 model) needs work, not that the graph is broken. `-s` prints how long each call took:
 a whole caller turn (router + reply) should stay under about 1.5 seconds.
+
+Groq's free tier allows about 8000 tokens a minute, so some calls wait and retry; those
+show up as slow times in the output and are not the model being slow.
 """
 
 import time
@@ -43,7 +46,8 @@ CONFIRM_QUESTION = AIMessage("Ravi ke liye kal 10:15 baje Dr. Sharma ke saath bo
 
 @pytest.fixture
 def llm():
-    return GroqLLM(KEY, settings.groq_model, timeout_s=15)
+    # More retries than the app: on the free tier the suite hits the per-minute limit.
+    return GroqLLM(KEY, settings.groq_model, 15, settings.groq_reasoning_effort, max_retries=6)
 
 
 async def route(llm, text, flow=None, awaiting_confirm=False, history=()):

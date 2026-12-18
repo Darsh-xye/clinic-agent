@@ -33,8 +33,9 @@ class RouteDecision(BaseModel):
     )
     lang: Lang = Field(
         description=(
-            "Language of the caller's latest message. en: English. hi: Hindi, or Devanagari "
-            "script. hinglish: Hindi and English mixed, written in Roman script."
+            "Language of the caller's latest message, decided by the script. en: only "
+            "English words. hi: written in Devanagari letters. hinglish: Hindi words written "
+            "in Roman (English) letters, with or without English words mixed in."
         )
     )
 
@@ -59,8 +60,18 @@ class RouteDecision(BaseModel):
 
 
 class GroqLLM:
-    def __init__(self, api_key: str, model: str, timeout_s: float = 5.0) -> None:
-        common = dict(model=model, api_key=api_key, timeout=timeout_s, max_retries=1)
+    def __init__(
+        self,
+        api_key: str,
+        model: str,
+        timeout_s: float = 5.0,
+        reasoning_effort: str | None = None,
+        max_retries: int = 1,
+    ) -> None:
+        common = dict(model=model, api_key=api_key, timeout=timeout_s, max_retries=max_retries)
+        # gpt-oss models think before answering; "low" keeps that short, so calls stay fast.
+        if reasoning_effort:
+            common["reasoning_effort"] = reasoning_effort
         # Router: temperature 0, so the same sentence gets the same decision.
         self._router = ChatGroq(temperature=0, **common).with_structured_output(RouteDecision)
         # Replies: a little warmth, but still short and factual.

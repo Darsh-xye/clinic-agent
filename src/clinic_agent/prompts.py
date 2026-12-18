@@ -67,9 +67,10 @@ Booking details (fill only what the caller said; otherwise null):
   put that time.
 - part_of_day if they gave only that: subah = morning, dopahar = afternoon, shaam = evening.
 
-Language: en for English, hi for Hindi or Devanagari, hinglish for Hindi and English mixed
-in Roman script. If the latest message is too short to tell ("ok", "haan", "hello"),
-keep the language used so far: {current_lang}."""
+Language, decided by the script: en if only English words; hi if written in Devanagari
+letters; hinglish if Hindi words are written in Roman letters ("fees kitni hai",
+"hosh nahi aa raha"), with or without English words mixed in. If the latest message is too
+short to tell ("ok", "haan", "hello"), keep the language used so far: {current_lang}."""
 
 
 def router(
