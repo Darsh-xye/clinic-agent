@@ -32,7 +32,9 @@ async def chat(phone: str | None, show_state: bool) -> int:
             print(f"No clinic with id {settings.clinic_id} in the database.", file=sys.stderr)
             return 1
 
-        llm = GroqLLM(key, settings.groq_model, settings.llm_timeout_s)
+        llm = GroqLLM(
+            key, settings.groq_model, settings.llm_timeout_s, settings.groq_reasoning_effort
+        )
         context = Context(llm=llm, db=db, clinic=clinic)
         call = Call(build_graph(checkpointer), context, f"cli-{uuid.uuid4()}", phone)
 
