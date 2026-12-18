@@ -47,11 +47,6 @@ async def test_find_unknown_doctor(db):
     assert await db.find_doctors(CLINIC, "Kapoor") == []
 
 
-async def test_get_faq(db):
-    assert "Monday to Saturday" in await db.get_faq(CLINIC, "hours")
-    assert await db.get_faq(CLINIC, "no-such-topic") is None
-
-
 # --- Booking rules enforced by the database itself (used from Phase 2) ---
 
 INSERT_BOOKING = """
@@ -87,3 +82,16 @@ async def test_same_time_with_another_doctor_is_fine(conn):
         """,
         (SLOT,),
     )
+
+
+async def test_list_faq(db):
+    facts = await db.list_faq(CLINIC)
+    assert set(facts) == {"address", "hours", "parking", "payment"}
+    assert "Monday to Saturday" in facts["hours"]
+
+
+async def test_doctor_hours(db):
+    hours = await db.doctor_hours(CLINIC)
+    assert set(hours) == {1, 2, 3}
+    # Dr. Iyer: Tue and Thu evenings
+    assert [(day, f"{start:%H:%M}") for day, start, _ in hours[3]] == [(1, "16:00"), (3, "16:00")]
