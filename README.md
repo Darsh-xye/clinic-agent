@@ -134,6 +134,11 @@ db/
   002_seed.sql         made-up sample clinic
   003_rag.sql          doc_chunks: document sections, embeddings, full-text index
 data/docs/             the clinic's documents (made up), one .md file each
+data/intent/           intent router data: synthetic train, hand-written dev and test
+eval/                  RAG evaluation: questions, metrics, runner; results/ = outputs
+train/                 router training and comparison scripts, Colab notebook
+models/intent-lora/    the trained LoRA adapter (3.6 MB)
+docs/                  architecture, evaluation and router write-ups
 src/clinic_agent/
   config.py            settings from env / .env
   db.py                async Postgres queries (connection pool)
@@ -142,6 +147,7 @@ src/clinic_agent/
   prompts.py           instructions for every node
   safety.py            emergency keyword check
   rag.py               document search: chunking, ingestion, hybrid search, reranker
+  intent_model.py      fine-tuned intent classifier, the router's optional fast path
   graph.py             the agent, top to bottom: state, context, nodes, wiring
   call.py              one phone call = one thread
   cli.py               terminal chat, document ingestion
@@ -149,6 +155,8 @@ tests/
   stub_llm.py          scripted fake LLM, used by the graph tests
   test_booking.py      booking / reschedule / cancel against the real database
   test_rag.py          documents, ingestion, search and the faq node with documents
+  test_eval.py         evaluation metrics and the question file
+  test_intent_router.py  the classifier fast path in the router
   test_live_groq.py    the Hinglish test set, against real Groq
 ```
 
@@ -201,3 +209,11 @@ question ─► router (also writes an English search query)
 - **Switches for experiments.** `RAG_VECTOR`, `RAG_FTS`, `RAG_RERANK`, `RAG_QUERY`
   (raw, rewrite, both), `RAG_TOP_K`, `RAG_MIN_SCORE`; `RAG_ENABLED=false` goes back to
   the old "all facts in the prompt" FAQ.
+
+## Intent router: small model or LLM
+
+`ROUTER=lora` puts a fine-tuned XLM-RoBERTa + LoRA classifier in front of the LLM
+router. When it is at least 99.5% sure a message is an emergency, a request for staff or
+a goodbye, and no booking is open, that turn skips the LLM router call. Everything else
+goes to the LLM as before. The default is `ROUTER=llm` until the comparison with
+GPT-OSS-120B is complete. Results and reasoning: docs/router.md.
