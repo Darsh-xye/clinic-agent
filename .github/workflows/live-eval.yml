@@ -1,0 +1,74 @@
+name: Live LLM evaluation (manual)
+
+# Calls the real Groq API, so it never runs on its own: start it from the Actions tab.
+# Needs the repository secret GROQ_API_KEY. On Groq's free tier (100 requests a day per
+# model) a full run can need more than one day. LLM results are cached in
+# eval/results/cache/ (committed); download the artifact and commit it to continue.
+
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "live-tests, rag-dev, rag-test or routers"
+        required: true
+        default: live-tests
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: clinic
+          POSTGRES_PASSWORD: clinic
+          POSTGRES_DB: clinic
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U clinic -d clinic"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+
+    env:
+      DATABASE_URL: postgresql://clinic:clinic@localhost:5432/clinic
+      PGPASSWORD: clinic
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Install dependencies
+        run: uv sync --locked --group train
+
+      - name: Load schema and seed data
+        run: |
+          for f in db/*.sql; do
+            psql -h localhost -U clinic -d clinic -v ON_ERROR_STOP=1 -f "$f"
+          done
+
+      - name: Live router and greeting tests
+        if: inputs.what == 'live-tests'
+        run: uv run pytest -m live -v -s
+
+      - name: RAG evaluation
+        if: inputs.what == 'rag-dev' || inputs.what == 'rag-test'
+        run: |
+          uv run clinic-agent ingest
+          uv run python eval/rag_eval.py --split ${{ inputs.what == 'rag-dev' && 'dev' || 'test' }}
+
+      - name: Router comparison
+        if: inputs.what == 'routers'
+        run: uv run python train/compare_routers.py
+
+      - name: Upload results
+        if: inputs.what != 'live-tests'
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: eval/results/

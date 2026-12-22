@@ -11,7 +11,7 @@ and hands off to the front desk when it should.
 |---|---|---|
 | 1 | Project setup, database, text-only graph: greet → router (LLM) → FAQ / emergency / handoff, terminal chat | done |
 | 2 | Booking, reschedule and cancel, confirm step with `interrupt()`, Postgres checkpointer | done |
-| 3 | Hinglish test set, latency measurement, document search (RAG) | done |
+| 3 | Hinglish test set, latency measurement, document search (RAG), evaluation, fine-tuned intent router | done (evaluation partly run, see Results) |
 | 4 | Voice loop: FastAPI WebSocket, streaming speech-to-text and text-to-speech, barge-in | |
 | 5 | Phone line, SMS, Redis live call state, staff dashboard, deployment | |
 
@@ -83,8 +83,14 @@ written by the LLM; code only fetches facts and picks the next node.
 START ─► entry ─┬─ no messages yet ─────► greet ─────────────────────────► END
                 ├─ emergency keywords ──► emergency ─────────────────────► END
                 └─ otherwise ──► router ─┬─► faq / handoff / clarify /
-                                         │   emergency / goodbye ───────► END
-                                         └─► booking nodes (below)
+                                 │       │   emergency / goodbye ───────► END
+                                 │       └─► booking nodes (below)
+                                 │
+          ROUTER=lora: a fine-tuned classifier answers first when it is very sure
+          (emergency / staff / goodbye only); otherwise the LLM router as before
+
+faq ─► search the clinic's documents (pgvector) ─► LLM answers from those sections
+       + live SQL facts, lists its sources, or says it doesn't know
 ```
 
 Booking, rescheduling and cancelling (each step can take several caller turns):
@@ -102,7 +108,7 @@ finish_booking ◄── router ◄───────────────
 |---|---|
 | `greet` | Greets with the clinic's name in its default language |
 | `router` | **Structured output:** intent, language, and booking details (doctor, date, time, name, yes/no) |
-| `faq` | Answers only from Postgres facts: doctors, fees, hours, address |
+| `faq` | Answers from the clinic's documents (searched) plus live Postgres facts: doctors, fees, hours; cites the documents |
 | `emergency` | Tells the caller to call 108 / 112 now; ends the call |
 | `handoff` | Connects to the front desk when the caller asks for a person |
 | `clarify` | Asks again; after 2 misses in a row, hands off |
@@ -217,3 +223,58 @@ router. When it is at least 99.5% sure a message is an emergency, a request for 
 a goodbye, and no booking is open, that turn skips the LLM router call. Everything else
 goes to the LLM as before. The default is `ROUTER=llm` until the comparison with
 GPT-OSS-120B is complete. Results and reasoning: docs/router.md.
+
+## Results
+
+Copied from `eval/results/` (regenerate with the commands in docs/evaluation.md and
+docs/router.md). Questions and test messages were drafted by the assistant and are not
+yet reviewed by a person; the Groq free tier (100 requests a day) has limited how much
+of the LLM side has run.
+
+**Document search, dev split** (18 questions with a relevant document, CPU, no GPU;
+`eval/results/rag_dev_summary.md`):
+
+| Search set-up | recall@5 | MRR | median ms |
+|---|---|---|---|
+| vector (default) | 1.00 | 1.00 | 155 |
+| vector + full-text | 0.94 | 0.86 | 136 |
+| vector + full-text + reranker | 1.00 | 1.00 | 3623 |
+
+**Answers, dev split** (12 of 21 questions so far, judged by gpt-oss-20b): correctness
+0.88, faithfulness 100%, refusal accuracy 100%, turn latency median 1,407 ms (p95
+1,884 ms), $0.00094 per question. The judge has not been checked against human labels
+yet. Test split: not run yet.
+
+**Intent router, test set** (120 messages; `eval/results/router_comparison.md`):
+
+| Router | accuracy | macro F1 | emergency recall | median ms (CPU) |
+|---|---|---|---|---|
+| TF-IDF + logistic regression | 80.8% | 0.806 | 100% | 1.9 |
+| XLM-RoBERTa base + LoRA | 85.0% | 0.851 | 100% | 34.8 |
+| GPT-OSS-120B | not finished (3 of 120) | | | |
+
+With a dev-tuned threshold of 0.995, the LoRA fast path would take 27.5% of test
+messages away from the LLM router with no wrong decision.
+
+## Limitations
+
+- **Fictional, small data.** 34 short made-up documents, one sample clinic. Real
+  clinic documents are longer and messier.
+- **Evaluation sets need a human.** The RAG questions and the router's dev and test
+  messages were written by the assistant; the router's training data is synthetic.
+  Review them before quoting the numbers.
+- **The LLM side is only partly measured.** GPT-OSS-120B's router accuracy, the test
+  split of the RAG evaluation and the judge's agreement with human labels are pending.
+- **Language detection is the router's weak spot.** Some short English questions are
+  tagged Hinglish and answered in Hinglish (docs/evaluation.md).
+- **CPU latency.** The reranker costs 2–4 s per question on CPU, so it is off by
+  default; a GPU would change that trade-off.
+- **Text only.** No voice yet (roadmap phases 4 and 5).
+
+## CI
+
+`.github/workflows/ci.yml` runs lint and every test that needs no API key, against a
+real Postgres with pgvector, on each push and pull request. Live tests and the
+evaluations call Groq, so they run only by hand: Actions → "Live LLM evaluation
+(manual)" → Run workflow, with the repository secret `GROQ_API_KEY`. Results come back
+as a downloadable artifact.
