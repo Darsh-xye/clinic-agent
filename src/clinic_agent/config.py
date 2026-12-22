@@ -30,13 +30,16 @@ class Settings(BaseSettings):
     docs_dir: str = "data/docs"
     embed_model: str = "BAAI/bge-m3"
     rerank_model: str = "BAAI/bge-reranker-v2-m3"
+    # Defaults picked on the eval's dev split (docs/evaluation.md): vector search on the
+    # caller's own words matched the full hybrid pipeline there and is about 20x faster
+    # on CPU, so full-text search and the reranker are off unless switched on.
     rag_vector: bool = True
-    rag_fts: bool = True
-    rag_rerank: bool = True
+    rag_fts: bool = False
+    rag_rerank: bool = False
     rag_candidates: int = 20  # from each search, before merging
     rag_top_k: int = 4  # chunks handed to the LLM
-    rag_min_score: float | None = None  # reranker cut-off; tuned on the dev set only
-    rag_query: Literal["raw", "rewrite", "both"] = "both"
+    rag_min_score: float | None = None  # reranker cut-off; only used with the reranker on
+    rag_query: Literal["raw", "rewrite", "both"] = "raw"
 
 
 @lru_cache
