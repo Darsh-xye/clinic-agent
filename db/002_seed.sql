@@ -23,7 +23,7 @@ INSERT INTO doctor_schedule (doctor_id, weekday, start_time, end_time) VALUES
     (3, 1, '16:00', '19:00'), (3, 3, '16:00', '19:00');
 
 INSERT INTO clinic_faq (clinic_id, topic, fact) VALUES
-    (1, 'hours',   'Open Monday to Saturday, 10 AM to 1 PM and 5 PM to 8 PM. Saturday evening and Sunday closed.'),
+    (1, 'hours',   'Open Monday to Saturday. Mornings 10 AM to 2 PM. Evenings Monday to Friday 4 PM to 8 PM; Saturday evening 4 PM to 7 PM, children''s clinic only. Sunday closed.'),
     (1, 'address', '12 Lake View Road, Navrangpura, Ahmedabad 380009. Near the Navrangpura bus stop.'),
     (1, 'parking', 'Free two-wheeler parking in front. Car parking on the street.'),
     (1, 'payment', 'Cash, UPI and cards accepted.');

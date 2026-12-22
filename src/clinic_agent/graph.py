@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from typing import Annotated, Any, Literal, TypedDict
 
-from langchain_core.messages import AIMessage, AnyMessage, HumanMessage
+from langchain_core.messages import AIMessage, AnyMessage, HumanMessage, SystemMessage
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
@@ -53,6 +53,8 @@ class CallState(TypedDict):
     intent: Intent | None  # what the router decided for the latest turn
     misses: int  # turns in a row the agent couldn't understand
     call_ended: bool  # True after emergency, handoff or goodbye
+    search_query: str | None  # router's English search query for an FAQ turn
+    sources: list[str]  # document ids the last FAQ answer used (citations)
 
     # The booking form: see booking.EMPTY_BOOKING for what each field means.
     flow: str | None
@@ -80,6 +82,8 @@ def new_call(call_id: str, caller_phone: str | None, lang: Lang) -> CallState:
         intent=None,
         misses=0,
         call_ended=False,
+        search_query=None,
+        sources=[],
         **booking.EMPTY_BOOKING,
     )
 
@@ -92,6 +96,7 @@ class Context:
     llm: Any  # GroqLLM in the app, StubLLM in tests
     db: Database
     clinic: Clinic  # loaded once when the call starts
+    retriever: Any = None  # rag.Retriever; None = FAQ from SQL facts only (no documents)
 
 
 # ---------- Routing: pick the next node (plain Python, no LLM) ----------
@@ -163,7 +168,11 @@ async def router(state: CallState, runtime: Runtime[Context]) -> dict:
         log.warning("router failed, asking the caller again: %s", exc)
         return {"intent": "other"}
 
-    update = {"intent": decision.intent, "lang": decision.lang}
+    update = {
+        "intent": decision.intent,
+        "lang": decision.lang,
+        "search_query": decision.search_query,
+    }
     if decision.intent != "other":
         update["misses"] = 0
     update |= await booking.read_details(state, decision, ctx.db, ctx.clinic)
@@ -171,8 +180,12 @@ async def router(state: CallState, runtime: Runtime[Context]) -> dict:
 
 
 async def faq(state: CallState, runtime: Runtime[Context]) -> dict:
+    """Answer a question about the clinic. Runs only after both emergency checks (the
+    keyword check in entry() and the router), so nothing retrieved can change routing."""
     ctx = runtime.context
     clinic_id = ctx.clinic.id
+    if ctx.retriever is not None:
+        return await faq_from_documents(state, ctx)
     system = prompts.faq(
         ctx.clinic,
         state["lang"],
@@ -181,6 +194,37 @@ async def faq(state: CallState, runtime: Runtime[Context]) -> dict:
         facts=await ctx.db.list_faq(clinic_id),
     )
     return await speak(ctx, system, state["messages"])
+
+
+async def faq_from_documents(state: CallState, ctx: Context) -> dict:
+    """RAG: search the documents, then answer from them and the SQL facts, with sources."""
+    question = state["messages"][-1].text
+    query = ctx.retriever.query_for(question, state["search_query"])
+    try:
+        found = await ctx.retriever.search(ctx.clinic.id, query)
+        chunks = found.chunks
+    except Exception as exc:  # search down: answer from the SQL facts alone
+        log.error("document search failed: %s", exc)
+        chunks = []
+    system = prompts.faq_rag(
+        ctx.clinic,
+        state["lang"],
+        doctors=await ctx.db.list_doctors(ctx.clinic.id),
+        hours=await ctx.db.doctor_hours(ctx.clinic.id),
+        chunks=chunks,
+    )
+    try:
+        # The reminder goes after the conversation: without it, a Hinglish greeting
+        # earlier in the call pulls English answers into Hinglish.
+        reminder = SystemMessage(prompts.language_rule(state["lang"]))
+        result = await ctx.llm.answer(system, [*state["messages"], reminder])
+    except Exception as exc:
+        log.error("answer failed, using fallback line: %s", exc)
+        return {"messages": [AIMessage(prompts.FALLBACK_HANDOFF)], "call_ended": True}
+    # Keep only sources that were actually shown to the LLM: no invented citations.
+    shown = {c.doc_id for c in chunks} | {prompts.CLINIC_RECORDS}
+    sources = list(dict.fromkeys(s for s in result.sources if s in shown))
+    return {"messages": [AIMessage(result.answer)], "sources": sources}
 
 
 async def emergency(state: CallState, runtime: Runtime[Context]) -> dict:

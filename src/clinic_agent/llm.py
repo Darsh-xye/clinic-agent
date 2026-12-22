@@ -3,6 +3,7 @@
 Two jobs:
 - route(): fill in a RouteDecision (what the caller wants, language, booking details)
 - reply(): write what the agent says next
+- answer(): an FAQ answer from retrieved documents, with the sources it used
 
 Tests use tests/stub_llm.py instead, which has the same two methods.
 """
@@ -25,7 +26,8 @@ class RouteDecision(BaseModel):
     intent: Intent = Field(
         description=(
             "faq: a question about the clinic (timings, fees, doctors, address, payment, "
-            "parking). book / reschedule / cancel: about an appointment, including answering "
+            "parking, policies, insurance, lab tests, preparation, vaccines). "
+            "book / reschedule / cancel: about an appointment, including answering "
             "the receptionist's questions while booking. emergency: a medical emergency "
             "happening now. staff: wants to talk to a person. goodbye: wants to end the call. "
             "other: unclear, unrelated or empty."
@@ -57,6 +59,31 @@ class RouteDecision(BaseModel):
             "(haan, ji, yes, theek hai), false if they don't."
         ),
     )
+    search_query: str | None = Field(
+        None,
+        description=(
+            "Only for faq: the question as a short, complete English search query, with "
+            "references to earlier turns filled in."
+        ),
+    )
+
+
+class RagAnswer(BaseModel):
+    """The faq node's answer when it uses retrieved documents."""
+
+    answer: str = Field(
+        description=(
+            "What to say to the caller: short and spoken, in the language the instructions "
+            "name, also when you don't know the answer."
+        )
+    )
+    sources: list[str] = Field(
+        default_factory=list,
+        description="ids of the clinic records and documents the answer uses.",
+    )
+    answerable: bool = Field(
+        description="false if the records and documents don't contain the answer."
+    )
 
 
 class GroqLLM:
@@ -76,6 +103,8 @@ class GroqLLM:
         self._router = ChatGroq(temperature=0, **common).with_structured_output(RouteDecision)
         # Replies: a little warmth, but still short and factual.
         self._chat = ChatGroq(temperature=0.4, **common)
+        # FAQ answers from documents: low temperature, structured, so sources can be checked.
+        self._answer = ChatGroq(temperature=0.1, **common).with_structured_output(RagAnswer)
 
     async def route(self, system: str, messages: list[AnyMessage]) -> RouteDecision:
         return await self._router.ainvoke([SystemMessage(system), *messages])
@@ -85,3 +114,9 @@ class GroqLLM:
         if not message.text.strip():
             raise ValueError("Groq returned an empty reply")
         return message.text.strip()
+
+    async def answer(self, system: str, messages: list[AnyMessage]) -> RagAnswer:
+        result = await self._answer.ainvoke([SystemMessage(system), *messages])
+        if not result.answer.strip():
+            raise ValueError("Groq returned an empty answer")
+        return result

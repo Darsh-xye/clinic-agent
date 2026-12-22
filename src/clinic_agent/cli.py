@@ -4,14 +4,46 @@ import argparse
 import asyncio
 import sys
 import uuid
+from pathlib import Path
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
+from clinic_agent import rag
 from clinic_agent.call import Call
-from clinic_agent.config import get_settings
+from clinic_agent.config import Settings, get_settings
 from clinic_agent.db import Database
 from clinic_agent.graph import Context, build_graph
 from clinic_agent.llm import GroqLLM
+
+RAG_SCHEMA = "db/003_rag.sql"
+
+
+def make_retriever(settings: Settings, db: Database) -> rag.Retriever:
+    return rag.Retriever(
+        db,
+        rag.Embedder(settings.embed_model),
+        rag.Reranker(settings.rerank_model) if settings.rag_rerank else None,
+        use_vector=settings.rag_vector,
+        use_fts=settings.rag_fts,
+        candidates=settings.rag_candidates,
+        top_k=settings.rag_top_k,
+        min_score=settings.rag_min_score,
+        query_mode=settings.rag_query,
+    )
+
+
+async def ingest(folder: str) -> int:
+    """Load data/docs into doc_chunks. Safe to rerun: unchanged sections are skipped."""
+    settings = get_settings()
+    sections = rag.read_docs(folder)
+    print(f"Read {len(sections)} sections from {folder}. Embedding with {settings.embed_model}...")
+    async with Database(settings.database_url) as db:
+        await db.run_script(await asyncio.to_thread(Path(RAG_SCHEMA).read_text))
+        stats = await rag.ingest(
+            db, rag.Embedder(settings.embed_model), settings.clinic_id, sections
+        )
+    print(", ".join(f"{k}: {v}" for k, v in stats.items()))
+    return 0
 
 
 async def chat(phone: str | None, show_state: bool) -> int:
@@ -35,7 +67,12 @@ async def chat(phone: str | None, show_state: bool) -> int:
         llm = GroqLLM(
             key, settings.groq_model, settings.llm_timeout_s, settings.groq_reasoning_effort
         )
-        context = Context(llm=llm, db=db, clinic=clinic)
+        retriever = None
+        if settings.rag_enabled:
+            print("Loading the document search models...")
+            retriever = make_retriever(settings, db)
+            await retriever.warm_up()
+        context = Context(llm=llm, db=db, clinic=clinic, retriever=retriever)
         call = Call(build_graph(checkpointer), context, f"cli-{uuid.uuid4()}", phone)
 
         print(f"Calling {clinic.name}. Type your message; Ctrl+D or 'quit' hangs up.\n")
@@ -50,6 +87,8 @@ async def chat(phone: str | None, show_state: bool) -> int:
             if not text:
                 continue
             print(f"agent> {await call.say(text)}")
+            if call.state and call.state["intent"] == "faq" and call.state["sources"]:
+                print(f"        (sources: {', '.join(call.state['sources'])})")
             if show_state and call.state:
                 s = call.state
                 print(
@@ -67,6 +106,10 @@ def main() -> None:
     chat_cmd = sub.add_parser("chat", help="talk to the receptionist in the terminal")
     chat_cmd.add_argument("--phone", help="pretend caller ID, e.g. +919800000001")
     chat_cmd.add_argument("--state", action="store_true", help="show timing and the booking form")
+    ingest_cmd = sub.add_parser("ingest", help="load the clinic documents for search")
+    ingest_cmd.add_argument("--docs", default=None, help="folder of .md files (default: DOCS_DIR)")
     args = parser.parse_args()
     if args.command == "chat":
         sys.exit(asyncio.run(chat(args.phone, args.state)))
+    if args.command == "ingest":
+        sys.exit(asyncio.run(ingest(args.docs or get_settings().docs_dir)))

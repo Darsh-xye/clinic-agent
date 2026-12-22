@@ -13,6 +13,8 @@ dependencies = [
     "langchain-core>=1.9.5",
     "langchain-groq>=1.2.1",
     "langgraph-checkpoint-postgres>=3.3.0",
+    "sentence-transformers>=5.0",
+    "torch>=2.6",
 ]
 
 [project.scripts]
@@ -24,6 +26,15 @@ dev = [
     "pytest-asyncio>=0.24",
     "ruff>=0.8",
 ]
+
+# CPU-only torch: the default Linux wheel pulls in about 2 GB of CUDA libraries.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [build-system]
 requires = ["hatchling"]

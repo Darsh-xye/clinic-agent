@@ -7,11 +7,14 @@ connections themselves and tests can pass in their own instance.
 from dataclasses import dataclass
 from datetime import datetime, time
 from types import TracebackType
-from typing import Self
+from typing import TYPE_CHECKING, Self
 
 from psycopg.errors import UniqueViolation
 from psycopg.rows import class_row
 from psycopg_pool import AsyncConnectionPool
+
+if TYPE_CHECKING:
+    from clinic_agent.rag import Section
 
 
 @dataclass(frozen=True)
@@ -40,6 +43,22 @@ class Booking:
     doctor_name: str
     patient_name: str
     slot_start: datetime
+
+
+@dataclass(frozen=True)
+class Chunk:
+    """One section of a clinic document, as stored in doc_chunks."""
+
+    id: int
+    doc_id: str
+    doc_title: str
+    section: str
+    lang: str
+    content: str
+
+    @property
+    def text(self) -> str:
+        return f"{self.doc_title}\n{self.section}\n{self.content}"
 
 
 def last_10_digits(phone: str) -> str:
@@ -143,6 +162,102 @@ class Database:
             )
             return dict(await cur.fetchall())
 
+    # ---------- Documents (RAG) ----------
+
+    async def run_script(self, sql: str) -> None:
+        """Run several SQL statements at once (used for the idempotent 003_rag.sql)."""
+        async with self._pool.connection() as conn:
+            await conn.execute(sql)
+
+    async def chunk_hashes(self, clinic_id: int) -> dict[tuple[str, str], str]:
+        """{(doc_id, section): content_hash} for every stored chunk of the clinic."""
+        async with self._pool.connection() as conn:
+            cur = await conn.execute(
+                "SELECT doc_id, section, content_hash FROM doc_chunks WHERE clinic_id = %s",
+                (clinic_id,),
+            )
+            return {(d, s): h for d, s, h in await cur.fetchall()}
+
+    async def save_chunk(
+        self, clinic_id: int, s: "Section", content_hash: str, embedding: list[float]
+    ) -> None:
+        """Insert the section, or update it if (doc_id, section) is already stored."""
+        async with self._pool.connection() as conn:
+            await conn.execute(
+                """
+                INSERT INTO doc_chunks (clinic_id, doc_id, doc_title, doc_type, lang, section,
+                                        position, content, content_hash, embedding)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s::vector)
+                ON CONFLICT (clinic_id, doc_id, section) DO UPDATE SET
+                    doc_title = EXCLUDED.doc_title, doc_type = EXCLUDED.doc_type,
+                    lang = EXCLUDED.lang, position = EXCLUDED.position,
+                    content = EXCLUDED.content, content_hash = EXCLUDED.content_hash,
+                    embedding = EXCLUDED.embedding, updated_at = now()
+                """,
+                (
+                    clinic_id,
+                    s.doc_id,
+                    s.doc_title,
+                    s.doc_type,
+                    s.lang,
+                    s.section,
+                    s.position,
+                    s.content,
+                    content_hash,
+                    _vector(embedding),
+                ),
+            )
+
+    async def delete_chunks_except(self, clinic_id: int, keep: set[tuple[str, str]]) -> int:
+        """Delete the clinic's chunks whose (doc_id, section) is not in `keep`."""
+        async with self._pool.connection() as conn:
+            cur = await conn.execute(
+                """
+                DELETE FROM doc_chunks
+                WHERE clinic_id = %s
+                  AND (doc_id, section) NOT IN (SELECT * FROM unnest(%s::text[], %s::text[]))
+                """,
+                (clinic_id, [d for d, _ in keep], [s for _, s in keep]),
+            )
+            return cur.rowcount
+
+    async def vector_search(
+        self, clinic_id: int, embedding: list[float], limit: int
+    ) -> list[Chunk]:
+        """Nearest chunks by cosine distance (<=>), closest first."""
+        async with self._pool.connection() as conn:
+            cur = conn.cursor(row_factory=class_row(Chunk))
+            await cur.execute(
+                f"""
+                SELECT {_CHUNK_COLUMNS} FROM doc_chunks WHERE clinic_id = %s
+                ORDER BY embedding <=> %s::vector LIMIT %s
+                """,
+                (clinic_id, _vector(embedding), limit),
+            )
+            return await cur.fetchall()
+
+    async def text_search(
+        self, clinic_id: int, query: str, limit: int, stopwords: list[str]
+    ) -> list[Chunk]:
+        """Full-text search: any of the query's words (OR, not AND: spoken questions are
+        short and rarely share every word with a document), best ts_rank_cd first."""
+        async with self._pool.connection() as conn:
+            cur = conn.cursor(row_factory=class_row(Chunk))
+            await cur.execute(
+                f"""
+                WITH q AS (
+                    SELECT to_tsquery('simple', string_agg(quote_literal(word), ' | ')) AS query
+                    FROM unnest(tsvector_to_array(to_tsvector('simple', %s))) AS word
+                    WHERE word <> ALL(%s::text[])
+                )
+                SELECT {_CHUNK_COLUMNS} FROM doc_chunks, q
+                WHERE clinic_id = %s AND q.query IS NOT NULL AND tsv @@ q.query
+                ORDER BY ts_rank_cd(tsv, q.query) DESC, id LIMIT %s
+                """,
+                (query, stopwords, clinic_id, limit),
+            )
+            return await cur.fetchall()
+
     # ---------- Bookings ----------
 
     async def booked_slots(self, doctor_id: int, start: datetime, end: datetime) -> set[datetime]:
@@ -216,3 +331,11 @@ class Database:
                 "UPDATE bookings SET status = 'cancelled', updated_at = now() WHERE id = %s",
                 (booking_id,),
             )
+
+
+_CHUNK_COLUMNS = "id, doc_id, doc_title, section, lang, content"
+
+
+def _vector(values: list[float]) -> str:
+    """pgvector's text form, '[0.1,0.2,...]': cast with ::vector in the query."""
+    return "[" + ",".join(f"{v:.7f}" for v in values) + "]"

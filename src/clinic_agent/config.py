@@ -1,6 +1,7 @@
 """Settings read from environment variables or a .env file."""
 
 from functools import lru_cache
+from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,6 +18,19 @@ class Settings(BaseSettings):
     groq_model: str = "openai/gpt-oss-120b"
     groq_reasoning_effort: str | None = "low"  # gpt-oss only: low, medium or high
     llm_timeout_s: float = 5.0
+
+    # RAG over data/docs (see rag.py). Each stage can be switched off for ablations.
+    rag_enabled: bool = True  # false: the faq node uses the old all-facts-in-the-prompt path
+    docs_dir: str = "data/docs"
+    embed_model: str = "BAAI/bge-m3"
+    rerank_model: str = "BAAI/bge-reranker-v2-m3"
+    rag_vector: bool = True
+    rag_fts: bool = True
+    rag_rerank: bool = True
+    rag_candidates: int = 20  # from each search, before merging
+    rag_top_k: int = 4  # chunks handed to the LLM
+    rag_min_score: float | None = None  # reranker cut-off; tuned on the dev set only
+    rag_query: Literal["raw", "rewrite", "both"] = "both"
 
 
 @lru_cache
