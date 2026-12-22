@@ -1,0 +1,21 @@
+{"key": "en-01|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "clinic accept cheques", "ms": 1264, "tokens_in": 1274, "tokens_out": 132, "rate_limit_retries": 0}
+{"key": "en-04|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "evening OPD timings weekdays", "ms": 643, "tokens_in": 1278, "tokens_out": 122, "rate_limit_retries": 0}
+{"key": "en-07|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "thyroid tablet before blood test", "ms": 696, "tokens_in": 1279, "tokens_out": 123, "rate_limit_retries": 0}
+{"key": "en-10|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "Ayushman Bharat scheme coverage clinic", "ms": 1138, "tokens_in": 1280, "tokens_out": 134, "rate_limit_retries": 0}
+{"key": "en-13|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "follow-up visit charge", "ms": 781, "tokens_in": 1275, "tokens_out": 126, "rate_limit_retries": 0}
+{"key": "en-16|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "clinic policy arriving 20 minutes late", "ms": 885, "tokens_in": 1278, "tokens_out": 127, "rate_limit_retries": 0}
+{"key": "en-19|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "knee replacement surgery", "ms": 533, "tokens_in": 1275, "tokens_out": 130, "rate_limit_retries": 0}
+{"key": "hi-01|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "cheque payment accepted", "ms": 635, "tokens_in": 1278, "tokens_out": 138, "rate_limit_retries": 0}
+{"key": "hi-04|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "sugar test before tea", "ms": 696, "tokens_in": 1280, "tokens_out": 130, "rate_limit_retries": 0}
+{"key": "hi-07|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "CBC test cost", "ms": 507, "tokens_in": 1275, "tokens_out": 126, "rate_limit_retries": 0}
+{"key": "hi-10|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "Pediatrician age limit for children", "ms": 535, "tokens_in": 1283, "tokens_out": 112, "rate_limit_retries": 0}
+{"key": "hi-13|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "elderly patients priority appointment", "ms": 514, "tokens_in": 1280, "tokens_out": 144, "rate_limit_retries": 0}
+{"key": "hi-16|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "appointment cancellation charge", "ms": 624, "tokens_in": 1283, "tokens_out": 141, "rate_limit_retries": 0}
+{"key": "hi-19|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "physiotherapy services at clinic", "ms": 379, "tokens_in": 1282, "tokens_out": 132, "rate_limit_retries": 0}
+{"key": "hg-01|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "clinic cheque payment policy", "ms": 477, "tokens_in": 1276, "tokens_out": 127, "rate_limit_retries": 0}
+{"key": "hg-04|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "clinic lunch time report availability", "ms": 366, "tokens_in": 1278, "tokens_out": 137, "rate_limit_retries": 0}
+{"key": "hg-07|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "post meal sugar test timing", "ms": 359, "tokens_in": 1277, "tokens_out": 119, "rate_limit_retries": 0}
+{"key": "hg-10|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "full body checkup cost", "ms": 629, "tokens_in": 1279, "tokens_out": 129, "rate_limit_retries": 0}
+{"key": "hg-13|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "vaccination card requirement", "ms": 369, "tokens_in": 1279, "tokens_out": 128, "rate_limit_retries": 0}
+{"key": "hg-16|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "dengue test report timing", "ms": 331, "tokens_in": 1278, "tokens_out": 116, "rate_limit_retries": 0}
+{"key": "hg-19|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "clinic canteen", "ms": 613, "tokens_in": 1275, "tokens_out": 122, "rate_limit_retries": 0}

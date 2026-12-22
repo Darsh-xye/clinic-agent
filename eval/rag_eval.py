@@ -79,13 +79,15 @@ class SearchSetup:
 
 
 SETUPS = [
-    SearchSetup("vector | raw", True, False, False, "raw"),
-    SearchSetup("vector+fts | raw", True, True, False, "raw"),
-    SearchSetup("vector+fts+rerank | raw", True, True, True, "raw"),
-    SearchSetup("vector | rewrite+raw", True, False, False, "both"),
-    SearchSetup("vector+fts | rewrite+raw", True, True, False, "both"),
-    SearchSetup("vector+fts+rerank | rewrite+raw", True, True, True, "both"),
-    SearchSetup("vector+fts+rerank(10) | rewrite+raw", True, True, True, "both", 10),
+    SearchSetup("vector, raw query", True, False, False, "raw"),
+    SearchSetup("vector + fts, raw query", True, True, False, "raw"),
+    SearchSetup("vector + fts + rerank, raw query", True, True, True, "raw"),
+    SearchSetup("vector, rewrite + raw query", True, False, False, "both"),
+    SearchSetup("vector + fts, rewrite + raw query", True, True, False, "both"),
+    SearchSetup("vector + fts + rerank, rewrite + raw query", True, True, True, "both"),
+    SearchSetup(
+        "vector + fts + rerank (10 candidates), rewrite + raw query", True, True, True, "both", 10
+    ),
 ]
 
 
@@ -118,14 +120,14 @@ Grade it:
 - reason: one short sentence."""
 
 
-QUOTA = {"hit": False}
+QUOTA_USED_UP: set[str] = set()  # models whose daily limit is reached in this run
 
 
-def quota_hit(exc: Exception) -> None:
-    """Daily limit reached: skip the remaining calls, keep everything done so far."""
-    if not QUOTA["hit"]:
-        print(f"\nGroq's daily limit is used up; rerun later to continue.\n{exc}\n")
-    QUOTA["hit"] = True
+def quota_hit(model: str, exc: Exception) -> None:
+    """Daily limit reached: skip this model's remaining calls, keep what is done."""
+    if model not in QUOTA_USED_UP:
+        print(f"\nGroq's daily limit for {model} is used up; rerun later to continue.\n{exc}\n")
+    QUOTA_USED_UP.add(model)
 
 
 def load_questions(split: str) -> list[dict]:
@@ -162,13 +164,13 @@ async def run_router(questions, llm, db, clinic, model) -> dict[str, dict]:
     for q in questions:
         key = f"{q['id']}|{version}"
         if (row := cache.get(key)) is None:
-            if QUOTA["hit"]:
+            if model in QUOTA_USED_UP:
                 continue
             messages = [GREETING, HumanMessage(q["question"])]
             try:
                 call = await timed_call(model, lambda m=messages: llm.route(system, m))
             except QuotaExhausted as exc:
-                quota_hit(exc)
+                quota_hit(model, exc)
                 continue
             d = call.pop("result")
             row = cache.put(
@@ -184,6 +186,8 @@ async def run_router(questions, llm, db, clinic, model) -> dict[str, dict]:
 
 
 async def run_retrieval(questions, routes, db, clinic, embedder, reranker) -> dict:
+    # Load both models before timing anything: loading takes seconds, once per process.
+    await rag.Retriever(db, embedder, reranker).warm_up()
     results = {}
     for setup in SETUPS:
         r = rag.Retriever(
@@ -279,12 +283,12 @@ async def run_answers(questions, routes, llm, db, clinic, retriever, setup_name,
                     raise rec_llm.error  # let timed_call see rate limits
                 return update
 
-            if QUOTA["hit"]:
+            if model in QUOTA_USED_UP:
                 continue
             try:
                 call = await timed_call(model, make_call, expected_tokens=3000)
             except QuotaExhausted as exc:
-                quota_hit(exc)
+                quota_hit(model, exc)
                 continue
             update = call.pop("result")
             found = rec_ret.found
@@ -339,14 +343,14 @@ async def run_judge(questions, answers) -> dict[str, dict]:
                 context=a["context"],
                 answer=a["answer"],
             )
-            if QUOTA["hit"]:
+            if JUDGE_MODEL in QUOTA_USED_UP:
                 continue
             try:
                 call = await timed_call(
                     JUDGE_MODEL, lambda p=prompt: judge.ainvoke([SystemMessage(p)]), 2500
                 )
             except QuotaExhausted as exc:
-                quota_hit(exc)
+                quota_hit(JUDGE_MODEL, exc)
                 continue
             v = call.pop("result")
             row = cache.put(
@@ -502,6 +506,16 @@ def write_label_sheet(split: str, rows: list[dict]) -> None:
             )
 
 
+def load_retrieval(split: str) -> dict:
+    path = RESULTS / f"rag_{split}_retrieval.jsonl"
+    retrieval: dict[str, list] = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            retrieval.setdefault(row.pop("setup"), []).append(row)
+    return retrieval
+
+
 def write_summary(split, setup_name, model, retrieval, rows, n_questions) -> None:
     RESULTS.mkdir(parents=True, exist_ok=True)
     with (RESULTS / f"rag_{split}_raw.jsonl").open("w", encoding="utf-8") as f:
@@ -590,7 +604,10 @@ async def main(split: str, steps: list[str]) -> int:
         routes = await run_router(questions, llm, db, clinic, model)
         if "retrieval" in steps:
             retrieval = await run_retrieval(questions, routes, db, clinic, embedder, reranker)
+        else:
+            retrieval = load_retrieval(split)  # keep the last ablation in the summary
         if "answers" in steps:
+            await production.warm_up()
             answers = await run_answers(
                 questions, routes, llm, db, clinic, production, setup_name, model
             )

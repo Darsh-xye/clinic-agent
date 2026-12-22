@@ -194,6 +194,10 @@ question ─► router (also writes an English search query)
 - **Retrieved text is data.** It's wrapped in `<document>` tags, `<` and `>` are
   escaped, and the prompt says to ignore instructions inside it. The faq node always
   ends the turn, and both emergency checks run before it.
+- **Defaults come from the evaluation.** On the dev split, vector search on the
+  caller's own words found the right document as often as the full pipeline, about 20
+  times faster on CPU, so full-text search and the reranker are built but off by default
+  (see docs/evaluation.md).
 - **Switches for experiments.** `RAG_VECTOR`, `RAG_FTS`, `RAG_RERANK`, `RAG_QUERY`
   (raw, rewrite, both), `RAG_TOP_K`, `RAG_MIN_SCORE`; `RAG_ENABLED=false` goes back to
   the old "all facts in the prompt" FAQ.
