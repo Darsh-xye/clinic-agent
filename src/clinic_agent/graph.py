@@ -18,6 +18,7 @@
 The graph runs once per caller turn and stops at END (or at interrupt()) to wait.
 """
 
+import asyncio
 import logging
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
@@ -30,7 +31,7 @@ from langgraph.graph.message import add_messages
 from langgraph.runtime import Runtime
 from langgraph.types import interrupt
 
-from clinic_agent import booking, prompts
+from clinic_agent import booking, intent_model, prompts
 from clinic_agent.db import Clinic, Database
 from clinic_agent.llm import Intent, Lang
 from clinic_agent.safety import sounds_like_emergency
@@ -97,6 +98,8 @@ class Context:
     db: Database
     clinic: Clinic  # loaded once when the call starts
     retriever: Any = None  # rag.Retriever; None = FAQ from SQL facts only (no documents)
+    intent_model: Any = None  # intent_model.IntentClassifier; None = LLM router only
+    intent_threshold: float = 1.0  # fast path only at or above this confidence
 
 
 # ---------- Routing: pick the next node (plain Python, no LLM) ----------
@@ -155,6 +158,13 @@ async def greet(state: CallState, runtime: Runtime[Context]) -> dict:
 
 async def router(state: CallState, runtime: Runtime[Context]) -> dict:
     ctx = runtime.context
+    if ctx.intent_model is not None:
+        # Fast path: a confident small model handles emergency / staff / goodbye alone.
+        text = state["messages"][-1].text
+        intent, confidence = await asyncio.to_thread(ctx.intent_model.predict, text)
+        if intent_model.fast_path(intent, confidence, ctx.intent_threshold, state):
+            lang = intent_model.guess_lang(text, state["lang"])
+            return {"intent": intent, "lang": lang, "search_query": None, "misses": 0}
     system = prompts.router(
         state["lang"],
         today=booking.now(ctx.clinic).date(),

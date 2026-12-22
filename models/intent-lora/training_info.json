@@ -1,0 +1,110 @@
+{
+  "base_model": "FacebookAI/xlm-roberta-base",
+  "intents": [
+    "faq",
+    "book",
+    "reschedule",
+    "cancel",
+    "emergency",
+    "staff",
+    "goodbye",
+    "other"
+  ],
+  "train_examples": 1182,
+  "dev_examples": 48,
+  "epochs": 15,
+  "batch_size": 16,
+  "learning_rate": 0.0005,
+  "lora": {
+    "r": 8,
+    "alpha": 16,
+    "dropout": 0.1,
+    "target_modules": [
+      "query",
+      "value"
+    ]
+  },
+  "trainable_parameters": 891656,
+  "total_parameters": 278941456,
+  "hardware": "CPU: x86_64, 4 threads",
+  "training_seconds": 1187,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.03750497747112,
+      "dev_accuracy": 0.2708333333333333
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.1836162918322795,
+      "dev_accuracy": 0.6875
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5834869180579443,
+      "dev_accuracy": 0.7708333333333334
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.39398220060644923,
+      "dev_accuracy": 0.75
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.29481402648663196,
+      "dev_accuracy": 0.75
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.21460721485719486,
+      "dev_accuracy": 0.75
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.2116174571518157,
+      "dev_accuracy": 0.75
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.1550202168826316,
+      "dev_accuracy": 0.7916666666666666
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.11482728932153534,
+      "dev_accuracy": 0.7708333333333334
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.1057863946551004,
+      "dev_accuracy": 0.7291666666666666
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.09646635883286395,
+      "dev_accuracy": 0.75
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.07189198475758973,
+      "dev_accuracy": 0.75
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.05871315911173116,
+      "dev_accuracy": 0.75
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.05082289703391694,
+      "dev_accuracy": 0.75
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.04429732619728138,
+      "dev_accuracy": 0.75
+    }
+  ],
+  "best_dev_accuracy": 0.7916666666666666,
+  "seed": 42
+}

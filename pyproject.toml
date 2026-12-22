@@ -15,6 +15,7 @@ dependencies = [
     "langgraph-checkpoint-postgres>=3.3.0",
     "sentence-transformers>=5.0",
     "torch>=2.6",
+    "peft>=0.13",
 ]
 
 [project.scripts]
@@ -25,6 +26,10 @@ dev = [
     "pytest>=8.3",
     "pytest-asyncio>=0.24",
     "ruff>=0.8",
+]
+# Only for training and comparing the intent classifier (train/): uv sync --group train
+train = [
+    "scikit-learn>=1.5",
 ]
 
 # CPU-only torch: the default Linux wheel pulls in about 2 GB of CUDA libraries.

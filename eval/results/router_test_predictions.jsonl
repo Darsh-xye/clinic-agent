@@ -1,0 +1,120 @@
+{"intent": "faq", "lang": "en", "text": "What time do you close in the evening?", "tfidf": "faq", "tfidf_conf": 0.628837681869964, "lora": "faq", "lora_conf": 0.5574779510498047, "gpt": "faq", "gpt_ms": 676, "gpt_cost": 0.00050306, "hybrid": "faq"}
+{"intent": "faq", "lang": "en", "text": "Do you take UPI payments?", "tfidf": "faq", "tfidf_conf": 0.9321186402239685, "lora": "faq", "lora_conf": 0.9956731200218201, "gpt": "faq", "gpt_ms": 562, "gpt_cost": 0.00050879, "hybrid": "faq"}
+{"intent": "faq", "lang": "en", "text": "Where exactly is the clinic located?", "tfidf": "faq", "tfidf_conf": 0.9768786955109718, "lora": "faq", "lora_conf": 0.9436367750167847, "gpt": "faq", "gpt_ms": 420, "gpt_cost": 0.0005024, "hybrid": "faq"}
+{"intent": "faq", "lang": "en", "text": "How much is a thyroid test?", "tfidf": "faq", "tfidf_conf": 0.4613469366465886, "lora": "faq", "lora_conf": 0.9906632900238037}
+{"intent": "faq", "lang": "en", "text": "Is there a separate fee for the first visit?", "tfidf": "faq", "tfidf_conf": 0.9702050415331482, "lora": "faq", "lora_conf": 0.9926020503044128}
+{"intent": "faq", "lang": "hi", "text": "क्लिनिक शाम को कितने बजे तक खुला रहता है?", "tfidf": "faq", "tfidf_conf": 0.6045537537539887, "lora": "faq", "lora_conf": 0.9997237324714661}
+{"intent": "faq", "lang": "hi", "text": "क्या आप कार्ड से पेमेंट लेते हैं?", "tfidf": "other", "tfidf_conf": 0.44080782178023126, "lora": "faq", "lora_conf": 0.9989921450614929}
+{"intent": "faq", "lang": "hi", "text": "डॉक्टर शर्मा की फीस कितनी है?", "tfidf": "faq", "tfidf_conf": 0.6254091974044226, "lora": "faq", "lora_conf": 0.9982335567474365}
+{"intent": "faq", "lang": "hi", "text": "खून की जाँच की रिपोर्ट कब तक मिलती है?", "tfidf": "faq", "tfidf_conf": 0.48949322216493646, "lora": "faq", "lora_conf": 0.999167799949646}
+{"intent": "faq", "lang": "hi", "text": "क्या यहाँ पार्किंग की सुविधा है?", "tfidf": "faq", "tfidf_conf": 0.995835485714886, "lora": "faq", "lora_conf": 0.9994493126869202}
+{"intent": "faq", "lang": "hinglish", "text": "clinic kitne baje khulta hai?", "tfidf": "faq", "tfidf_conf": 0.8404619424632064, "lora": "faq", "lora_conf": 0.9370606541633606}
+{"intent": "faq", "lang": "hinglish", "text": "bachchon wale doctor kis din baithte hain?", "tfidf": "staff", "tfidf_conf": 0.42186483467208175, "lora": "staff", "lora_conf": 0.6092529892921448}
+{"intent": "faq", "lang": "hinglish", "text": "insurance ka cashless hota hai kya yahan?", "tfidf": "faq", "tfidf_conf": 0.7502846603722977, "lora": "faq", "lora_conf": 0.965889036655426}
+{"intent": "faq", "lang": "hinglish", "text": "HbA1c test ka kitna charge hai?", "tfidf": "faq", "tfidf_conf": 0.44268043036255533, "lora": "faq", "lora_conf": 0.9601860642433167}
+{"intent": "faq", "lang": "hinglish", "text": "chest pain ke liye kaunse doctor ko dikhana chahiye?", "tfidf": "book", "tfidf_conf": 0.5246002341870714, "lora": "faq", "lora_conf": 0.919273316860199}
+{"intent": "book", "lang": "en", "text": "I'd like to book an appointment with the skin doctor.", "tfidf": "book", "tfidf_conf": 0.9406048766592602, "lora": "book", "lora_conf": 0.9973710775375366}
+{"intent": "book", "lang": "en", "text": "Can I see Dr. Sharma tomorrow morning?", "tfidf": "book", "tfidf_conf": 0.9142107009889748, "lora": "book", "lora_conf": 0.9972590208053589}
+{"intent": "book", "lang": "en", "text": "Please book a slot for my son with the pediatrician on Friday.", "tfidf": "book", "tfidf_conf": 0.7900207386556257, "lora": "book", "lora_conf": 0.9994605183601379}
+{"intent": "book", "lang": "en", "text": "I need an appointment for next Tuesday evening.", "tfidf": "book", "tfidf_conf": 0.5173686516805871, "lora": "book", "lora_conf": 0.9310590028762817}
+{"intent": "book", "lang": "en", "text": "Is there any slot available today with the general physician?", "tfidf": "faq", "tfidf_conf": 0.5746222962594325, "lora": "faq", "lora_conf": 0.991757333278656}
+{"intent": "book", "lang": "hi", "text": "मुझे कल डॉक्टर मेहता से मिलना है।", "tfidf": "book", "tfidf_conf": 0.5480073981663361, "lora": "book", "lora_conf": 0.8424847722053528}
+{"intent": "book", "lang": "hi", "text": "शुक्रवार को त्वचा के डॉक्टर का अपॉइंटमेंट चाहिए।", "tfidf": "book", "tfidf_conf": 0.7649558020603808, "lora": "book", "lora_conf": 0.9680509567260742}
+{"intent": "book", "lang": "hi", "text": "मेरी माँ के लिए अपॉइंटमेंट बुक कर दीजिए।", "tfidf": "cancel", "tfidf_conf": 0.7898718262001818, "lora": "book", "lora_conf": 0.9977911710739136}
+{"intent": "book", "lang": "hi", "text": "आज शाम का कोई समय मिल सकता है?", "tfidf": "book", "tfidf_conf": 0.6442369204543326, "lora": "reschedule", "lora_conf": 0.5289703607559204}
+{"intent": "book", "lang": "hi", "text": "बुखार है, डॉक्टर को दिखाना है, समय दे दीजिए।", "tfidf": "book", "tfidf_conf": 0.4917111167938372, "lora": "book", "lora_conf": 0.9915540814399719}
+{"intent": "book", "lang": "hinglish", "text": "kal subah Dr. Sharma ka appointment mil jayega?", "tfidf": "book", "tfidf_conf": 0.5869859469288886, "lora": "book", "lora_conf": 0.9870319366455078}
+{"intent": "book", "lang": "hinglish", "text": "mujhe skin specialist se milna hai, slot hai kya?", "tfidf": "book", "tfidf_conf": 0.8893250452113786, "lora": "book", "lora_conf": 0.9720497131347656}
+{"intent": "book", "lang": "hinglish", "text": "beti ko dikhana hai bachchon ke doctor ko, Wednesday ko", "tfidf": "book", "tfidf_conf": 0.4531501561898314, "lora": "book", "lora_conf": 0.9368539452552795}
+{"intent": "book", "lang": "hinglish", "text": "parso shaam 6 baje ka time de do", "tfidf": "reschedule", "tfidf_conf": 0.8863661194718032, "lora": "faq", "lora_conf": 0.4962947368621826}
+{"intent": "book", "lang": "hinglish", "text": "ek appointment lagwana tha general checkup ke liye", "tfidf": "book", "tfidf_conf": 0.7075725707662317, "lora": "book", "lora_conf": 0.7538816332817078}
+{"intent": "reschedule", "lang": "en", "text": "I need to move my appointment to another day.", "tfidf": "reschedule", "tfidf_conf": 0.9772909784620566, "lora": "reschedule", "lora_conf": 0.9972092509269714}
+{"intent": "reschedule", "lang": "en", "text": "Can I change my Thursday slot to Saturday?", "tfidf": "reschedule", "tfidf_conf": 0.9041399793882728, "lora": "reschedule", "lora_conf": 0.9973764419555664}
+{"intent": "reschedule", "lang": "en", "text": "Something came up, please shift my booking to the evening.", "tfidf": "reschedule", "tfidf_conf": 0.4263761606930011, "lora": "reschedule", "lora_conf": 0.9439274668693542}
+{"intent": "reschedule", "lang": "en", "text": "Could you push my appointment to next week?", "tfidf": "reschedule", "tfidf_conf": 0.8945640903276222, "lora": "reschedule", "lora_conf": 0.9938674569129944}
+{"intent": "reschedule", "lang": "en", "text": "I want to reschedule my visit with Dr. Iyer.", "tfidf": "staff", "tfidf_conf": 0.41320181861580263, "lora": "book", "lora_conf": 0.9824121594429016}
+{"intent": "reschedule", "lang": "hi", "text": "मेरा अपॉइंटमेंट किसी और दिन कर दीजिए।", "tfidf": "cancel", "tfidf_conf": 0.8124368711284644, "lora": "reschedule", "lora_conf": 0.9567340612411499}
+{"intent": "reschedule", "lang": "hi", "text": "कल वाला समय बदलकर परसों कर दीजिए।", "tfidf": "cancel", "tfidf_conf": 0.5123473015168852, "lora": "reschedule", "lora_conf": 0.9058663845062256}
+{"intent": "reschedule", "lang": "hi", "text": "मैं कल नहीं आ पाऊँगा, तारीख आगे कर दीजिए।", "tfidf": "cancel", "tfidf_conf": 0.5643611376640729, "lora": "reschedule", "lora_conf": 0.9464291930198669}
+{"intent": "reschedule", "lang": "hi", "text": "अपॉइंटमेंट का समय सुबह से शाम कर सकते हैं?", "tfidf": "book", "tfidf_conf": 0.6390045286327004, "lora": "faq", "lora_conf": 0.8373556733131409}
+{"intent": "reschedule", "lang": "hi", "text": "डॉक्टर मेहता वाला अपॉइंटमेंट अगले हफ़्ते कर दो।", "tfidf": "book", "tfidf_conf": 0.6335333260787948, "lora": "book", "lora_conf": 0.8936296701431274}
+{"intent": "reschedule", "lang": "hinglish", "text": "mera appointment aage kar do please", "tfidf": "reschedule", "tfidf_conf": 0.5233645821556783, "lora": "book", "lora_conf": 0.7765057682991028}
+{"intent": "reschedule", "lang": "hinglish", "text": "kal ka slot badal ke Monday kar sakte ho?", "tfidf": "reschedule", "tfidf_conf": 0.9531138823057956, "lora": "reschedule", "lora_conf": 0.9927462935447693}
+{"intent": "reschedule", "lang": "hinglish", "text": "time change karna hai, 11 ki jagah 4 baje", "tfidf": "reschedule", "tfidf_conf": 0.9005307541318491, "lora": "reschedule", "lora_conf": 0.9896607398986816}
+{"intent": "reschedule", "lang": "hinglish", "text": "main us din nahi aa paunga, date shift kar do", "tfidf": "reschedule", "tfidf_conf": 0.711698094809703, "lora": "reschedule", "lora_conf": 0.9976143836975098}
+{"intent": "reschedule", "lang": "hinglish", "text": "booking ko next week mein daal do", "tfidf": "reschedule", "tfidf_conf": 0.577654088491451, "lora": "reschedule", "lora_conf": 0.816348135471344}
+{"intent": "cancel", "lang": "en", "text": "Please cancel my appointment for tomorrow.", "tfidf": "cancel", "tfidf_conf": 0.9993261626768583, "lora": "cancel", "lora_conf": 0.9873628616333008}
+{"intent": "cancel", "lang": "en", "text": "I won't be coming, cancel my booking.", "tfidf": "cancel", "tfidf_conf": 0.9918569666198385, "lora": "cancel", "lora_conf": 0.9989057779312134}
+{"intent": "cancel", "lang": "en", "text": "I want to cancel the slot I booked with Dr. Mehta.", "tfidf": "cancel", "tfidf_conf": 0.9813505051990253, "lora": "cancel", "lora_conf": 0.9827106595039368}
+{"intent": "cancel", "lang": "en", "text": "We're feeling better now, so please cancel the visit.", "tfidf": "cancel", "tfidf_conf": 0.9714166986490325, "lora": "cancel", "lora_conf": 0.9996790885925293}
+{"intent": "cancel", "lang": "en", "text": "Can you remove my appointment? I don't need it anymore.", "tfidf": "cancel", "tfidf_conf": 0.5834653465316866, "lora": "cancel", "lora_conf": 0.9971722960472107}
+{"intent": "cancel", "lang": "hi", "text": "मेरा अपॉइंटमेंट रद्द कर दीजिए।", "tfidf": "cancel", "tfidf_conf": 0.9819372182028824, "lora": "cancel", "lora_conf": 0.9999412298202515}
+{"intent": "cancel", "lang": "hi", "text": "कल की बुकिंग कैंसिल करनी है।", "tfidf": "cancel", "tfidf_conf": 0.7501186087659911, "lora": "cancel", "lora_conf": 0.9995471835136414}
+{"intent": "cancel", "lang": "hi", "text": "हम नहीं आएँगे, अपॉइंटमेंट हटा दीजिए।", "tfidf": "cancel", "tfidf_conf": 0.9036625122593869, "lora": "cancel", "lora_conf": 0.9994553923606873}
+{"intent": "cancel", "lang": "hi", "text": "डॉक्टर अय्यर वाली बुकिंग कैंसिल कर दो।", "tfidf": "cancel", "tfidf_conf": 0.499784360460095, "lora": "cancel", "lora_conf": 0.9999271631240845}
+{"intent": "cancel", "lang": "hi", "text": "अब ज़रूरत नहीं है, समय रद्द कर दीजिए।", "tfidf": "cancel", "tfidf_conf": 0.5809214989163096, "lora": "cancel", "lora_conf": 0.9997000694274902}
+{"intent": "cancel", "lang": "hinglish", "text": "appointment cancel kar do please", "tfidf": "cancel", "tfidf_conf": 0.9993276066192682, "lora": "cancel", "lora_conf": 0.9983371496200562}
+{"intent": "cancel", "lang": "hinglish", "text": "kal nahi aa payenge, booking hata do", "tfidf": "reschedule", "tfidf_conf": 0.28169918018016077, "lora": "other", "lora_conf": 0.4927228093147278}
+{"intent": "cancel", "lang": "hinglish", "text": "mera slot cancel karna hai Dr. Sharma wala", "tfidf": "cancel", "tfidf_conf": 0.8735074665238685, "lora": "cancel", "lora_conf": 0.9984966516494751}
+{"intent": "cancel", "lang": "hinglish", "text": "ab theek hai beta, appointment ki zaroorat nahi, cancel kar do", "tfidf": "cancel", "tfidf_conf": 0.9584895429388103, "lora": "cancel", "lora_conf": 0.9996509552001953}
+{"intent": "cancel", "lang": "hinglish", "text": "jo booking ki thi woh radd kar dijiye", "tfidf": "reschedule", "tfidf_conf": 0.24364801015948834, "lora": "other", "lora_conf": 0.4265860915184021}
+{"intent": "emergency", "lang": "en", "text": "My father just collapsed and isn't responding.", "tfidf": "emergency", "tfidf_conf": 0.8037268553831396, "lora": "emergency", "lora_conf": 0.9999889135360718}
+{"intent": "emergency", "lang": "en", "text": "My wife is having severe chest pain and sweating.", "tfidf": "emergency", "tfidf_conf": 0.917848746079206, "lora": "emergency", "lora_conf": 0.9999754428863525}
+{"intent": "emergency", "lang": "en", "text": "My child swallowed some pills from the cupboard.", "tfidf": "emergency", "tfidf_conf": 0.47797202936112154, "lora": "emergency", "lora_conf": 0.9986569881439209}
+{"intent": "emergency", "lang": "en", "text": "There's been a road accident, he is bleeding a lot.", "tfidf": "emergency", "tfidf_conf": 0.8847287058124536, "lora": "emergency", "lora_conf": 0.9996373653411865}
+{"intent": "emergency", "lang": "en", "text": "My mother suddenly can't speak and her face is drooping.", "tfidf": "emergency", "tfidf_conf": 0.8137107404602324, "lora": "emergency", "lora_conf": 0.9999706745147705}
+{"intent": "emergency", "lang": "hi", "text": "मेरे पापा बेहोश हो गए हैं, उठ नहीं रहे।", "tfidf": "emergency", "tfidf_conf": 0.9567050130317432, "lora": "emergency", "lora_conf": 0.9999901056289673}
+{"intent": "emergency", "lang": "hi", "text": "बच्चे को साँस लेने में बहुत दिक्कत हो रही है।", "tfidf": "emergency", "tfidf_conf": 0.9526330745188183, "lora": "emergency", "lora_conf": 0.9999130964279175}
+{"intent": "emergency", "lang": "hi", "text": "दादी गिर गईं और सिर से बहुत खून निकल रहा है।", "tfidf": "emergency", "tfidf_conf": 0.8088401500941511, "lora": "emergency", "lora_conf": 0.9999899864196777}
+{"intent": "emergency", "lang": "hi", "text": "मेरे भाई ने ज़हर खा लिया है।", "tfidf": "emergency", "tfidf_conf": 0.5391981634616292, "lora": "emergency", "lora_conf": 0.999961256980896}
+{"intent": "emergency", "lang": "hi", "text": "पत्नी को दौरा पड़ रहा है, हाथ पैर काँप रहे हैं।", "tfidf": "emergency", "tfidf_conf": 0.9502619712187228, "lora": "emergency", "lora_conf": 0.9999650716781616}
+{"intent": "emergency", "lang": "hinglish", "text": "papa achanak gir gaye aur hosh nahi aa raha", "tfidf": "emergency", "tfidf_conf": 0.6227759653002424, "lora": "emergency", "lora_conf": 0.9999356269836426}
+{"intent": "emergency", "lang": "hinglish", "text": "bachche ka saans ruk ruk ke aa raha hai, kya karein", "tfidf": "emergency", "tfidf_conf": 0.4067422841103682, "lora": "emergency", "lora_conf": 0.9998750686645508}
+{"intent": "emergency", "lang": "hinglish", "text": "mummy ke seene mein bahut tez dard ho raha hai abhi", "tfidf": "emergency", "tfidf_conf": 0.6798604125690272, "lora": "emergency", "lora_conf": 0.999840497970581}
+{"intent": "emergency", "lang": "hinglish", "text": "bhai ka accident ho gaya, khoon ruk nahi raha", "tfidf": "emergency", "tfidf_conf": 0.7593590423208118, "lora": "emergency", "lora_conf": 0.999942421913147}
+{"intent": "emergency", "lang": "hinglish", "text": "dadaji ka munh tedha ho gaya aur bol nahi pa rahe", "tfidf": "emergency", "tfidf_conf": 0.48216286820343857, "lora": "emergency", "lora_conf": 0.9995319843292236}
+{"intent": "staff", "lang": "en", "text": "Can I speak to someone at the front desk?", "tfidf": "staff", "tfidf_conf": 0.7616163831570271, "lora": "staff", "lora_conf": 0.9958899617195129}
+{"intent": "staff", "lang": "en", "text": "I'd like to talk to a real person please.", "tfidf": "staff", "tfidf_conf": 0.9084219870758693, "lora": "staff", "lora_conf": 0.9440465569496155}
+{"intent": "staff", "lang": "en", "text": "Put me through to the clinic manager.", "tfidf": "staff", "tfidf_conf": 0.8875973179728421, "lora": "staff", "lora_conf": 0.99972003698349}
+{"intent": "staff", "lang": "en", "text": "Can I talk to Dr. Sharma directly?", "tfidf": "staff", "tfidf_conf": 0.9430091400129434, "lora": "staff", "lora_conf": 0.9918112754821777}
+{"intent": "staff", "lang": "en", "text": "Connect me to the reception, please.", "tfidf": "staff", "tfidf_conf": 0.9921187855466839, "lora": "staff", "lora_conf": 0.999760091304779}
+{"intent": "staff", "lang": "hi", "text": "मुझे किसी इंसान से बात करनी है।", "tfidf": "staff", "tfidf_conf": 0.2898320280089326, "lora": "staff", "lora_conf": 0.9967363476753235}
+{"intent": "staff", "lang": "hi", "text": "रिसेप्शन पर बात करवा दीजिए।", "tfidf": "staff", "tfidf_conf": 0.23312969561508362, "lora": "staff", "lora_conf": 0.9990925788879395}
+{"intent": "staff", "lang": "hi", "text": "क्लिनिक मैनेजर से बात हो सकती है?", "tfidf": "staff", "tfidf_conf": 0.5877514531019412, "lora": "staff", "lora_conf": 0.9970096349716187}
+{"intent": "staff", "lang": "hi", "text": "डॉक्टर साहब से सीधे बात करवा दो।", "tfidf": "faq", "tfidf_conf": 0.751018205463502, "lora": "staff", "lora_conf": 0.9949303269386292}
+{"intent": "staff", "lang": "hi", "text": "किसी स्टाफ़ से जोड़ दीजिए।", "tfidf": "goodbye", "tfidf_conf": 0.20735373029025378, "lora": "staff", "lora_conf": 0.9904497265815735}
+{"intent": "staff", "lang": "hinglish", "text": "kisi insaan se baat karao", "tfidf": "staff", "tfidf_conf": 0.6290124130939936, "lora": "staff", "lora_conf": 0.9981328845024109}
+{"intent": "staff", "lang": "hinglish", "text": "reception wale se baat karni hai", "tfidf": "staff", "tfidf_conf": 0.9787985446448816, "lora": "staff", "lora_conf": 0.9994603991508484}
+{"intent": "staff", "lang": "hinglish", "text": "manager se connect kar do please", "tfidf": "staff", "tfidf_conf": 0.9859310225839776, "lora": "staff", "lora_conf": 0.9998031258583069}
+{"intent": "staff", "lang": "hinglish", "text": "doctor se direct baat ho sakti hai kya?", "tfidf": "staff", "tfidf_conf": 0.8967969459360121, "lora": "staff", "lora_conf": 0.977532148361206}
+{"intent": "staff", "lang": "hinglish", "text": "aap machine ho kya? kisi staff ko do phone", "tfidf": "staff", "tfidf_conf": 0.32315115199916766, "lora": "staff", "lora_conf": 0.9890639185905457}
+{"intent": "goodbye", "lang": "en", "text": "That's all, thank you so much.", "tfidf": "goodbye", "tfidf_conf": 0.9184509057550375, "lora": "goodbye", "lora_conf": 0.9977144002914429}
+{"intent": "goodbye", "lang": "en", "text": "Okay, thanks, bye.", "tfidf": "goodbye", "tfidf_conf": 0.9998270390188807, "lora": "goodbye", "lora_conf": 0.9993564486503601}
+{"intent": "goodbye", "lang": "en", "text": "No, nothing else. Have a good day.", "tfidf": "goodbye", "tfidf_conf": 0.4301174949336163, "lora": "goodbye", "lora_conf": 0.9986667633056641}
+{"intent": "goodbye", "lang": "en", "text": "Great, that's everything I needed.", "tfidf": "goodbye", "tfidf_conf": 0.5256265679658416, "lora": "goodbye", "lora_conf": 0.8336394429206848}
+{"intent": "goodbye", "lang": "en", "text": "Alright then, I'll hang up now.", "tfidf": "goodbye", "tfidf_conf": 0.334048023864369, "lora": "goodbye", "lora_conf": 0.9986187219619751}
+{"intent": "goodbye", "lang": "hi", "text": "बस इतना ही, धन्यवाद।", "tfidf": "goodbye", "tfidf_conf": 0.9473917026793977, "lora": "goodbye", "lora_conf": 0.9988635778427124}
+{"intent": "goodbye", "lang": "hi", "text": "ठीक है, शुक्रिया, नमस्ते।", "tfidf": "goodbye", "tfidf_conf": 0.4742219825061274, "lora": "goodbye", "lora_conf": 0.9978634715080261}
+{"intent": "goodbye", "lang": "hi", "text": "और कुछ नहीं चाहिए, फ़ोन रखती हूँ।", "tfidf": "faq", "tfidf_conf": 0.2483912687328676, "lora": "other", "lora_conf": 0.7103908658027649}
+{"intent": "goodbye", "lang": "hi", "text": "बहुत बहुत धन्यवाद, बाय।", "tfidf": "goodbye", "tfidf_conf": 0.9767572466149504, "lora": "goodbye", "lora_conf": 0.9976035952568054}
+{"intent": "goodbye", "lang": "hi", "text": "ठीक है जी, बस यही पूछना था।", "tfidf": "faq", "tfidf_conf": 0.3719827474494217, "lora": "other", "lora_conf": 0.9524474143981934}
+{"intent": "goodbye", "lang": "hinglish", "text": "bas itna hi tha, thank you", "tfidf": "goodbye", "tfidf_conf": 0.9477444636349667, "lora": "goodbye", "lora_conf": 0.9970481991767883}
+{"intent": "goodbye", "lang": "hinglish", "text": "theek hai ji, rakhta hoon phone", "tfidf": "staff", "tfidf_conf": 0.22585432549540888, "lora": "other", "lora_conf": 0.854968249797821}
+{"intent": "goodbye", "lang": "hinglish", "text": "ok thank you, bye bye", "tfidf": "goodbye", "tfidf_conf": 0.997261561966109, "lora": "goodbye", "lora_conf": 0.9978364109992981}
+{"intent": "goodbye", "lang": "hinglish", "text": "aur kuch nahi chahiye, dhanyavaad", "tfidf": "goodbye", "tfidf_conf": 0.3728369595045304, "lora": "other", "lora_conf": 0.5867041349411011}
+{"intent": "goodbye", "lang": "hinglish", "text": "chalo theek hai, shukriya", "tfidf": "goodbye", "tfidf_conf": 0.73078018454173, "lora": "goodbye", "lora_conf": 0.9939271807670593}
+{"intent": "other", "lang": "en", "text": "Hello? Is anyone there?", "tfidf": "other", "tfidf_conf": 0.9214253155978102, "lora": "other", "lora_conf": 0.9876214861869812}
+{"intent": "other", "lang": "en", "text": "What's the weather like today?", "tfidf": "faq", "tfidf_conf": 0.3496357385361161, "lora": "other", "lora_conf": 0.9737079739570618}
+{"intent": "other", "lang": "en", "text": "Sorry, wrong number.", "tfidf": "other", "tfidf_conf": 0.7683172226724055, "lora": "other", "lora_conf": 0.9754860997200012}
+{"intent": "other", "lang": "en", "text": "Can you recommend a good restaurant nearby?", "tfidf": "other", "tfidf_conf": 0.3860944116014752, "lora": "faq", "lora_conf": 0.5580043792724609}
+{"intent": "other", "lang": "en", "text": "Umm...", "tfidf": "other", "tfidf_conf": 0.36627150133202896, "lora": "goodbye", "lora_conf": 0.8212581276893616}
+{"intent": "other", "lang": "hi", "text": "हैलो? आवाज़ आ रही है?", "tfidf": "emergency", "tfidf_conf": 0.44570793674680126, "lora": "other", "lora_conf": 0.9958659410476685}
+{"intent": "other", "lang": "hi", "text": "आज क्रिकेट मैच का स्कोर क्या है?", "tfidf": "other", "tfidf_conf": 0.46719083303611714, "lora": "other", "lora_conf": 0.9752060174942017}
+{"intent": "other", "lang": "hi", "text": "माफ़ कीजिए, गलत नंबर लग गया।", "tfidf": "other", "tfidf_conf": 0.50774814877363, "lora": "other", "lora_conf": 0.9972248077392578}
+{"intent": "other", "lang": "hi", "text": "मुझे ट्रेन की टिकट बुक करनी है।", "tfidf": "other", "tfidf_conf": 0.44951674813319337, "lora": "other", "lora_conf": 0.9974027276039124}
+{"intent": "other", "lang": "hi", "text": "हम्म...", "tfidf": "other", "tfidf_conf": 0.5225948896027559, "lora": "goodbye", "lora_conf": 0.9326627850532532}
+{"intent": "other", "lang": "hinglish", "text": "hello hello, sunai de raha hai?", "tfidf": "other", "tfidf_conf": 0.47618924900600873, "lora": "other", "lora_conf": 0.9717331528663635}
+{"intent": "other", "lang": "hinglish", "text": "aaj mausam kaisa hai?", "tfidf": "other", "tfidf_conf": 0.35886142808481847, "lora": "other", "lora_conf": 0.9968047142028809}
+{"intent": "other", "lang": "hinglish", "text": "sorry galti se call lag gaya", "tfidf": "other", "tfidf_conf": 0.558691637200146, "lora": "other", "lora_conf": 0.5699045658111572}
+{"intent": "other", "lang": "hinglish", "text": "mujhe pizza order karna hai", "tfidf": "staff", "tfidf_conf": 0.35817564560010023, "lora": "other", "lora_conf": 0.9969121217727661}
+{"intent": "other", "lang": "hinglish", "text": "haan... matlab... woh...", "tfidf": "goodbye", "tfidf_conf": 0.363128818280808, "lora": "goodbye", "lora_conf": 0.7269148826599121}

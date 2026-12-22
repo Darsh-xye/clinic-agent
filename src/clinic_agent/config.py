@@ -19,6 +19,12 @@ class Settings(BaseSettings):
     groq_reasoning_effort: str | None = "low"  # gpt-oss only: low, medium or high
     llm_timeout_s: float = 5.0
 
+    # Router: "llm" (GPT-OSS only) or "lora" (fine-tuned classifier first, LLM for the
+    # rest). See train/ and docs/router.md. The threshold is tuned on the dev set only.
+    router: Literal["llm", "lora"] = "llm"
+    intent_adapter: str = "models/intent-lora"
+    intent_threshold: float = 0.995
+
     # RAG over data/docs (see rag.py). Each stage can be switched off for ablations.
     rag_enabled: bool = True  # false: the faq node uses the old all-facts-in-the-prompt path
     docs_dir: str = "data/docs"

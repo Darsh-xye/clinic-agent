@@ -1,0 +1,50 @@
+{
+  "generated": 1218,
+  "exact_duplicates_removed": 36,
+  "near_duplicates_of_dev_or_test_removed": 0,
+  "near_duplicate_threshold": 0.8,
+  "kept": 1182,
+  "kept_per_intent": {
+    "faq": 205,
+    "book": 157,
+    "reschedule": 148,
+    "cancel": 145,
+    "emergency": 141,
+    "staff": 136,
+    "goodbye": 141,
+    "other": 109
+  },
+  "kept_per_language": {
+    "en": 461,
+    "hi": 360,
+    "hinglish": 361
+  },
+  "examples_removed": [],
+  "closest_kept_pairs": [
+    {
+      "train": "Hello? Is anyone there? The line is very noisy here.",
+      "held_out": "Hello? Is anyone there?",
+      "similarity": 0.695
+    },
+    {
+      "train": "हेलो, मैनेजर्सा बात करनी है।",
+      "held_out": "मैनेजर से बात करनी है।",
+      "similarity": 0.652
+    },
+    {
+      "train": "Mahi, that's all for today. Thanks, bye.",
+      "held_out": "Thanks, that's all.",
+      "similarity": 0.63
+    },
+    {
+      "train": "नमस्ते, क्या बता सकते हैं कि डॉक्टर साहब का क्लिनिक शाम कब तक खुला रहता है?",
+      "held_out": "क्लिनिक शाम को कितने बजे तक खुला रहता है?",
+      "similarity": 0.614
+    },
+    {
+      "train": "\"हैलो, मैं कल नहीं आ रहा, मेरी अपॉइंटमेंट रद्द कर दीजिए।\"",
+      "held_out": "मेरा अपॉइंटमेंट रद्द कर दीजिए।",
+      "similarity": 0.603
+    }
+  ]
+}

@@ -72,7 +72,20 @@ async def chat(phone: str | None, show_state: bool) -> int:
             print("Loading the document search models...")
             retriever = make_retriever(settings, db)
             await retriever.warm_up()
-        context = Context(llm=llm, db=db, clinic=clinic, retriever=retriever)
+        classifier = None
+        if settings.router == "lora":
+            from clinic_agent.intent_model import IntentClassifier
+
+            print("Loading the intent classifier...")
+            classifier = IntentClassifier(settings.intent_adapter)
+        context = Context(
+            llm=llm,
+            db=db,
+            clinic=clinic,
+            retriever=retriever,
+            intent_model=classifier,
+            intent_threshold=settings.intent_threshold,
+        )
         call = Call(build_graph(checkpointer), context, f"cli-{uuid.uuid4()}", phone)
 
         print(f"Calling {clinic.name}. Type your message; Ctrl+D or 'quit' hangs up.\n")
