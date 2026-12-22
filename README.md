@@ -11,7 +11,7 @@ and hands off to the front desk when it should.
 |---|---|---|
 | 1 | Project setup, database, text-only graph: greet → router (LLM) → FAQ / emergency / handoff, terminal chat | done |
 | 2 | Booking, reschedule and cancel, confirm step with `interrupt()`, Postgres checkpointer | done |
-| 3 | Hinglish test set, latency measurement (pgvector FAQ search: later, see below) | done |
+| 3 | Hinglish test set, latency measurement, document search (RAG) | done |
 | 4 | Voice loop: FastAPI WebSocket, streaming speech-to-text and text-to-speech, barge-in | |
 | 5 | Phone line, SMS, Redis live call state, staff dashboard, deployment | |
 
@@ -32,8 +32,16 @@ uv sync
 ```
 
 ```bash
+uv run clinic-agent ingest
+```
+
+```bash
 uv run pytest
 ```
+
+`clinic-agent ingest` loads the clinic documents in `data/docs/` into Postgres for
+search. The first run downloads the models (a few GB) and takes a few minutes; after
+that it only re-embeds sections that changed.
 
 `docker compose up` starts Postgres with pgvector and, the first time only, runs the
 files in `db/` in name order: the schema, then sample data for one clinic and three
@@ -124,6 +132,8 @@ next node: the booking rules are in `booking.py`.
 db/
   001_schema.sql       tables: clinics, doctors, doctor_schedule, clinic_faq, bookings
   002_seed.sql         made-up sample clinic
+  003_rag.sql          doc_chunks: document sections, embeddings, full-text index
+data/docs/             the clinic's documents (made up), one .md file each
 src/clinic_agent/
   config.py            settings from env / .env
   db.py                async Postgres queries (connection pool)
@@ -131,12 +141,14 @@ src/clinic_agent/
   booking.py           booking rules in plain Python: free slots, what to ask next
   prompts.py           instructions for every node
   safety.py            emergency keyword check
+  rag.py               document search: chunking, ingestion, hybrid search, reranker
   graph.py             the agent, top to bottom: state, context, nodes, wiring
   call.py              one phone call = one thread
-  cli.py               terminal chat
+  cli.py               terminal chat, document ingestion
 tests/
   stub_llm.py          scripted fake LLM, used by the graph tests
   test_booking.py      booking / reschedule / cancel against the real database
+  test_rag.py          documents, ingestion, search and the faq node with documents
   test_live_groq.py    the Hinglish test set, against real Groq
 ```
 
@@ -153,9 +165,35 @@ tests/
 - **FAQ facts, not scripts.** `clinic_faq` stores facts in English. The LLM writes the
   answer in the caller's language from these facts, so it can't make up fees or hours.
 
-## Why no pgvector search yet
+## Document search (RAG)
 
-The plan had FAQ answers found by vector search (pgvector). With one clinic and a
-handful of facts, giving the LLM all of them is simpler and more accurate. Vector
-search is worth adding when a clinic has dozens of pages of information; pgvector is
-already installed in the database for that day.
+FAQ answers come from the clinic's documents (`data/docs/`) plus the live facts in SQL.
+
+```
+question ─► router (also writes an English search query)
+              │
+              ▼ faq
+   vector search (bge-m3, pgvector) ─┐
+   full-text search (Postgres)  ─────┴─► RRF merge ─► reranker (bge-reranker-v2-m3) ─► top 4
+              │
+              ▼
+   LLM answers from those sections + SQL facts, lists its sources ─► caller
+```
+
+- **Live facts stay in SQL.** Doctors, consultation fees, timings, slots and bookings
+  are read from the tables on every question, never from documents.
+- **One chunk per `## ` section.** The sections are short, so a section is one idea.
+  The document title and heading are embedded with it.
+- **Hybrid search.** Vector search handles meaning and other languages (a Hindi
+  question can find an English document). Full-text search catches exact words like
+  "HbA1c" or "MRI". Reciprocal rank fusion merges the two by rank alone.
+- **Reranker.** A cross-encoder reads the question and each candidate together and
+  re-orders the merged list.
+- **Citations.** The LLM returns the ids of the documents it used. Ids it wasn't shown
+  are dropped. The terminal chat prints them under the answer.
+- **Retrieved text is data.** It's wrapped in `<document>` tags, `<` and `>` are
+  escaped, and the prompt says to ignore instructions inside it. The faq node always
+  ends the turn, and both emergency checks run before it.
+- **Switches for experiments.** `RAG_VECTOR`, `RAG_FTS`, `RAG_RERANK`, `RAG_QUERY`
+  (raw, rewrite, both), `RAG_TOP_K`, `RAG_MIN_SCORE`; `RAG_ENABLED=false` goes back to
+  the old "all facts in the prompt" FAQ.
