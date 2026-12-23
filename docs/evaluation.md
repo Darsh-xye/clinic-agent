@@ -19,7 +19,7 @@ which needs no API key.)
 | Part | Dev split (21 questions) | Test split (45 questions) |
 |---|---|---|
 | Retrieval ablation (local, no API) | done | not run yet |
-| Answers + judge (Groq) | 12 of 21 done | not run yet |
+| Answers + judge (Groq) | done | not run yet |
 | Judge vs. human labels | waiting for your labels | waiting for your labels |
 
 The Groq free tier allows 100 requests a day for gpt-oss-120b. Every call is cached in
@@ -105,26 +105,32 @@ The fix, if full-text search is turned back on, would be a weight below 1 for it
 RRF, or running it only when the question has Latin-script terms such as test names.
 Not done, because nothing on dev needs it.
 
-## Answers (dev, 12 of 21 so far)
+## Answers (dev, all 21)
 
 From `eval/results/rag_dev_summary.md`:
 
 | Language | n | correctness | faithfulness | refusal accuracy | reply in caller's script | turn ms median | p95 | cost / query (USD) |
 |---|---|---|---|---|---|---|---|---|
 | en | 7 | 0.93 | 100% | 100% | 100% | 1501 | 1884 | 0.000936 |
-| hi | 5 | 0.80 | 100% | 100% | 100% | 1273 | 1431 | 0.000941 |
-| all | 12 | 0.88 | 100% | 100% | 100% | 1407 | 1884 | 0.000938 |
+| hi | 7 | 0.79 | 100% | 100% | 86% | 1273 | 1624 | 0.000941 |
+| hinglish | 7 | 0.93 | 100% | 100% | 100% | 1185 | 1570 | 0.000958 |
+| all | 21 | 0.88 | 100% | 100% | 95% | 1362 | 1710 | 0.000945 |
 
-No Hinglish answers yet, and only one unanswerable question (en-19, knee surgery,
-correctly declined). Too few to compare languages.
+Every one of the 3 unanswerable dev questions was declined, and every answerable one
+was answered. 7 questions per language is too few to call one language better.
 
-### Failures so far
+### Failures
 
-- **Correct but short (3 "partial").** en-01 and hi-01 ("do you accept cheques?")
-  answered "No" without listing what is accepted; hi-04 (tea before a sugar test) said
-  no without the 10–12 hour fast. The expected answers include those details, so the
-  judge marked them partial. Arguably a short answer is right on a phone call; this is
-  a labelling choice to make when you review the questions.
+- **Correct but short (5 "partial", none wrong).** en-01 and hi-01 ("do you accept
+  cheques?") answered "No" without listing what is accepted; hi-04 (tea before a sugar
+  test) left out the 10–12 hour fast; hi-16 (cancellation charge) left out "cancel at
+  least 2 hours before"; hg-04 (reports at lunch time) left out that doctors don't sit
+  then. The expected answers include those details, so the judge marked them partial.
+  A short answer may be right on a phone call; decide when you review the questions.
+  Four of the five are Hindi or Hinglish, which is why Hindi has the lowest score.
+- **Hindi decline in Roman letters (1).** hi-19 (physiotherapy, unanswerable) was
+  routed as Hindi but declined in Roman-script Hindi: "Mujhe is baare mein jaankari
+  nahi hai...". The decline itself was right. The script check caught it (86% for hi).
 - **English questions answered in Hinglish (2).** en-10 (Ayushman Bharat) and en-13
   (free follow-up) were tagged `hinglish` by the router, so the answer came back in
   Hinglish. The judge still marked them correct, and the script check can't see it

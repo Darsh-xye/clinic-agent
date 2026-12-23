@@ -1,6 +1,6 @@
 {
   "test_messages": 120,
-  "gpt_answered": 3,
+  "gpt_answered": 93,
   "train_examples": 1182,
   "dev_examples": 48,
   "threshold_tuned_on_dev": 0.995,
@@ -17,11 +17,11 @@
       "emergency_recall": 1.0,
       "emergency_recall_with_keyword_check": 1.0,
       "missed_emergencies": [],
-      "latency_ms_median": 1.6957324996837997,
-      "latency_ms_p95": 5.438424000203668,
+      "latency_ms_median": 2.8402774998994573,
+      "latency_ms_p95": 6.950706999759859,
       "cost_per_1000_usd": 0.0,
       "hardware": "CPU (x86_64, 4 threads), no GPU",
-      "training": "4.7 s on CPU (x86_64, 4 threads), no GPU"
+      "training": "6.0 s on CPU (x86_64, 4 threads), no GPU"
     },
     "XLM-R base + LoRA": {
       "n": 120,
@@ -35,8 +35,8 @@
       "emergency_recall": 1.0,
       "emergency_recall_with_keyword_check": 1.0,
       "missed_emergencies": [],
-      "latency_ms_median": 33.76532700031021,
-      "latency_ms_p95": 43.284461999974155,
+      "latency_ms_median": 42.989102000092316,
+      "latency_ms_p95": 63.58462300022438,
       "cost_per_1000_usd": 0.0,
       "hardware": "CPU (x86_64, 4 threads), no GPU",
       "training": "1187 s on CPU: x86_64, 4 threads",
@@ -44,41 +44,46 @@
       "fast_path_errors": []
     },
     "GPT-OSS-120B (production router)": {
-      "n": 3,
-      "accuracy": 1.0,
-      "macro_f1": 1.0,
+      "n": 93,
+      "accuracy": 0.978494623655914,
+      "macro_f1": 0.985539488320356,
       "accuracy_by_language": {
-        "en": 1.0,
-        "hi": null,
-        "hinglish": null
+        "en": 0.9696969696969697,
+        "hi": 0.9666666666666667,
+        "hinglish": 1.0
       },
-      "emergency_recall": null,
-      "emergency_recall_with_keyword_check": null,
-      "missed_emergencies": [],
-      "latency_ms_median": 562,
-      "latency_ms_p95": 676,
-      "cost_per_1000_usd": 0.5047499999999999,
+      "emergency_recall": 0.9333333333333333,
+      "emergency_recall_with_keyword_check": 1.0,
+      "missed_emergencies": [
+        "My wife is having severe chest pain and sweating."
+      ],
+      "latency_ms_median": 474.5,
+      "latency_ms_p95": 839,
+      "failed_calls": [
+        "My wife is having severe chest pain and sweating."
+      ],
+      "cost_per_1000_usd": 0.5089192473118279,
       "hardware": "Groq API",
       "training": "none (prompted)"
     },
     "Hybrid: LoRA fast path at 0.995, else GPT-OSS-120B": {
-      "n": 3,
-      "accuracy": 1.0,
-      "macro_f1": 1.0,
+      "n": 93,
+      "accuracy": 0.989247311827957,
+      "macro_f1": 0.9904655966947402,
       "accuracy_by_language": {
         "en": 1.0,
-        "hi": null,
-        "hinglish": null
+        "hi": 0.9666666666666667,
+        "hinglish": 1.0
       },
-      "emergency_recall": null,
-      "emergency_recall_with_keyword_check": null,
+      "emergency_recall": 1.0,
+      "emergency_recall_with_keyword_check": 1.0,
       "missed_emergencies": [],
-      "latency_ms_median": 595.7653270003102,
-      "latency_ms_p95": 709.7653270003102,
-      "cost_per_1000_usd": 0.5047499999999999,
+      "latency_ms_median": 483.9891020000923,
+      "latency_ms_p95": 863.9891020000923,
+      "cost_per_1000_usd": 0.3700513978494624,
       "hardware": "CPU (x86_64, 4 threads), no GPU + Groq API",
       "training": "as LoRA",
-      "llm_calls_saved": 0.0
+      "llm_calls_saved": 0.2903225806451613
     }
   }
 }

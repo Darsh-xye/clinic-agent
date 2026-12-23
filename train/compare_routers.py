@@ -107,6 +107,13 @@ async def gpt_router(rows) -> dict[str, dict]:
             except QuotaExhausted as exc:
                 print(f"Groq daily limit reached; rerun later to finish: {exc}")
                 break
+            except Exception as exc:  # e.g. output that breaks the schema (Groq returns 400)
+                # The router node turns any error into "other" (ask again): count it so.
+                row = cache.put(key_, {"intent": "other", "lang": None, "error": str(exc)[:300],
+                                       "ms": None, "tokens_in": 0, "tokens_out": 0})  # fmt: skip
+                print(f"  gpt {r['intent']:>10} -> error, counted as other")
+                out[r["text"]] = row
+                continue
             d = call.pop("result")
             row = cache.put(key_, {"intent": d.intent, "lang": d.lang, **call})
             print(f"  gpt {r['intent']:>10} -> {d.intent}")
@@ -215,10 +222,12 @@ def main() -> None:
             g = gpt[r["text"]]
             r["gpt"], r["gpt_ms"] = g["intent"], g["ms"]
             r["gpt_cost"] = cost_usd(g["tokens_in"], g["tokens_out"], PRICES[model])
+        timed = [r["gpt_ms"] for r in done if r["gpt_ms"] is not None]  # failed calls: no time
         results["GPT-OSS-120B (production router)"] = {
             **scores(done, [r["gpt"] for r in done]),
-            "latency_ms_median": median([r["gpt_ms"] for r in done]),
-            "latency_ms_p95": percentile([r["gpt_ms"] for r in done], 95),
+            "latency_ms_median": median(timed),
+            "latency_ms_p95": percentile(timed, 95),
+            "failed_calls": [r["text"] for r in done if gpt[r["text"]].get("error")],
             "cost_per_1000_usd": 1000 * sum(r["gpt_cost"] for r in done) / len(done),
             "hardware": "Groq API",
             "training": "none (prompted)",
@@ -230,14 +239,15 @@ def main() -> None:
                 fast += 1
                 hybrid.append(r["lora"])
                 hybrid_cost.append(0.0)
-                hybrid_ms.append(None)
+                hybrid_ms.append(0.0)  # no LLM call
             else:
                 hybrid.append(r["gpt"])
                 hybrid_cost.append(r["gpt_cost"])
                 hybrid_ms.append(r["gpt_ms"])
             r["hybrid"] = hybrid[-1]
         lora_ms = results["XLM-R base + LoRA"]["latency_ms_median"]
-        total_ms = [lora_ms + (m or 0) for m in hybrid_ms]  # the classifier always runs first
+        # The classifier always runs first; failed LLM calls (no time) are left out.
+        total_ms = [lora_ms + m for m in hybrid_ms if m is not None]
         results[f"Hybrid: LoRA fast path at {threshold:.3f}, else GPT-OSS-120B"] = {
             **scores(done, hybrid),
             "latency_ms_median": median(total_ms),
@@ -311,8 +321,8 @@ def write_markdown(summary: dict) -> None:
               f"Wrong fast-path decisions: {errors}."]  # fmt: skip
     for r in summary["results"].values():
         if "llm_calls_saved" in r:
-            lines += ["", f"Hybrid: {fmt(r['llm_calls_saved'], pct=True)} of test messages "
-                      "skipped the LLM router call."]  # fmt: skip
+            lines += ["", f"Hybrid: {fmt(r['llm_calls_saved'], pct=True)} of the {r['n']} "
+                      "messages GPT-OSS has answered skipped the LLM router call."]  # fmt: skip
     (RESULTS / "router_comparison.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

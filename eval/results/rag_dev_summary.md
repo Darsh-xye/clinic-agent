@@ -20,13 +20,14 @@ Answerable questions with at least one relevant document (questions answered onl
 
 ## Answers
 
-12 of 21 questions answered and judged. Correctness: judge's score, correct = 1, partial = 0.5. Refusal accuracy: the answerable flag matches the label. Turn = router + search + answer, without rate-limit waits. Cost: Groq prices in eval/prices.json; the judge is not included.
+21 of 21 questions answered and judged. Correctness: judge's score, correct = 1, partial = 0.5. Refusal accuracy: the answerable flag matches the label. Turn = router + search + answer, without rate-limit waits. Cost: Groq prices in eval/prices.json; the judge is not included.
 
 | Language | n | correctness | faithfulness | refusal accuracy | declined unanswerable | answered answerable | routed to faq | reply in caller's script | turn ms median | p95 | cost / query (USD) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | en | 7 | 0.93 | 100% | 100% | 100% | 100% | 100% | 100% | 1501 | 1884 | 0.000936 |
-| hi | 5 | 0.80 | 100% | 100% | - | 100% | 100% | 100% | 1273 | 1431 | 0.000941 |
-| all | 12 | 0.88 | 100% | 100% | 100% | 100% | 100% | 100% | 1407 | 1884 | 0.000938 |
+| hi | 7 | 0.79 | 100% | 100% | 100% | 100% | 100% | 86% | 1273 | 1624 | 0.000941 |
+| hinglish | 7 | 0.93 | 100% | 100% | 100% | 100% | 100% | 100% | 1185 | 1570 | 0.000958 |
+| all | 21 | 0.88 | 100% | 100% | 100% | 100% | 100% | 95% | 1362 | 1710 | 0.000945 |
 
 ## LLM judge against human labels
 

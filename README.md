@@ -221,8 +221,9 @@ question ─► router (also writes an English search query)
 `ROUTER=lora` puts a fine-tuned XLM-RoBERTa + LoRA classifier in front of the LLM
 router. When it is at least 99.5% sure a message is an emergency, a request for staff or
 a goodbye, and no booking is open, that turn skips the LLM router call. Everything else
-goes to the LLM as before. The default is `ROUTER=llm` until the comparison with
-GPT-OSS-120B is complete. Results and reasoning: docs/router.md.
+goes to the LLM as before. The default stays `ROUTER=llm`: the LLM is the more
+accurate classifier, and the fast path only saves cost. Results and reasoning:
+docs/router.md.
 
 ## Results
 
@@ -240,21 +241,27 @@ of the LLM side has run.
 | vector + full-text | 0.94 | 0.86 | 136 |
 | vector + full-text + reranker | 1.00 | 1.00 | 3623 |
 
-**Answers, dev split** (12 of 21 questions so far, judged by gpt-oss-20b): correctness
-0.88, faithfulness 100%, refusal accuracy 100%, turn latency median 1,407 ms (p95
-1,884 ms), $0.00094 per question. The judge has not been checked against human labels
-yet. Test split: not run yet.
+**Answers, dev split** (all 21 questions, judged by gpt-oss-20b): correctness 0.88,
+faithfulness 100%, refusal accuracy 100%, reply in the caller's script 95%, turn latency
+median 1,362 ms (p95 1,710 ms), $0.000945 per question. The judge has not been checked
+against human labels yet. Test split: not run yet.
 
-**Intent router, test set** (120 messages; `eval/results/router_comparison.md`):
+**Intent router, test set** (`eval/results/router_comparison.md`; GPT-OSS-120B has
+answered 93 of the 120 messages so far, so its rows aren't yet comparable with the
+full-set rows):
 
-| Router | accuracy | macro F1 | emergency recall | median ms (CPU) |
-|---|---|---|---|---|
-| TF-IDF + logistic regression | 80.8% | 0.806 | 100% | 1.9 |
-| XLM-RoBERTa base + LoRA | 85.0% | 0.851 | 100% | 34.8 |
-| GPT-OSS-120B | not finished (3 of 120) | | | |
+| Router | n | accuracy | macro F1 | emergency recall | median ms | cost / 1,000 msgs |
+|---|---|---|---|---|---|---|
+| TF-IDF + logistic regression | 120 | 80.8% | 0.806 | 100% | 2.8 (CPU) | $0 |
+| XLM-RoBERTa base + LoRA | 120 | 85.0% | 0.851 | 100% | 43.0 (CPU) | $0 |
+| GPT-OSS-120B | 93 | 97.8% | 0.986 | 93.3% | 474.5 | $0.51 |
+| Hybrid: LoRA fast path, else GPT-OSS | 93 | 98.9% | 0.990 | 100% | 484.0 | $0.37 |
 
-With a dev-tuned threshold of 0.995, the LoRA fast path would take 27.5% of test
-messages away from the LLM router with no wrong decision.
+The LLM is the better classifier, so it stays the default. With a dev-tuned threshold
+of 0.995 the LoRA fast path takes 27.5% of all 120 test messages with no wrong decision,
+which makes the hybrid cheaper than the LLM alone. GPT-OSS missed one emergency because
+its output broke the schema (the keyword check still catches that message; see
+docs/router.md).
 
 ## Limitations
 
@@ -263,10 +270,15 @@ messages away from the LLM router with no wrong decision.
 - **Evaluation sets need a human.** The RAG questions and the router's dev and test
   messages were written by the assistant; the router's training data is synthetic.
   Review them before quoting the numbers.
-- **The LLM side is only partly measured.** GPT-OSS-120B's router accuracy, the test
-  split of the RAG evaluation and the judge's agreement with human labels are pending.
+- **The LLM side is only partly measured.** 27 of GPT-OSS-120B's router test messages,
+  the test split of the RAG evaluation and the judge's agreement with human labels are
+  pending.
 - **Language detection is the router's weak spot.** Some short English questions are
-  tagged Hinglish and answered in Hinglish (docs/evaluation.md).
+  tagged Hinglish and answered in Hinglish, and one Hindi decline came out in Roman
+  letters (docs/evaluation.md).
+- **A router error becomes "please repeat".** If the LLM's output breaks the schema,
+  the router treats the turn as `other`. For an emergency without a keyword that would
+  delay the 108 / 112 message by a turn.
 - **CPU latency.** The reranker costs 2–4 s per question on CPU, so it is off by
   default; a GPU would change that trade-off.
 - **Text only.** No voice yet (roadmap phases 4 and 5).

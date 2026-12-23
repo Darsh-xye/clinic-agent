@@ -52,26 +52,40 @@ closest pairs.
 4. **Hybrid** (`ROUTER=lora`): the LoRA model answers alone only when it's very sure;
    otherwise GPT-OSS-120B, as today.
 
-## Results (test, 120 messages)
+## Results (test set; GPT-OSS-120B partly done)
 
 | Router | n | accuracy | macro F1 | emergency recall | en / hi / hinglish | latency median / p95 ms | cost / 1,000 msgs |
 |---|---|---|---|---|---|---|---|
-| TF-IDF + logistic regression | 120 | 80.8% | 0.806 | 100% | 92.5 / 70.0 / 80.0% | 1.9 / 6.0 (CPU) | $0 |
-| XLM-R base + LoRA | 120 | 85.0% | 0.851 | 100% | 90.0 / 85.0 / 80.0% | 34.8 / 46.6 (CPU) | $0 |
-| GPT-OSS-120B | 3 so far | – | – | – | – | – | – |
+| TF-IDF + logistic regression | 120 | 80.8% | 0.806 | 100% | 92.5 / 70.0 / 80.0% | 2.8 / 7.0 (CPU) | $0 |
+| XLM-R base + LoRA | 120 | 85.0% | 0.851 | 100% | 90.0 / 85.0 / 80.0% | 43.0 / 63.6 (CPU) | $0 |
+| GPT-OSS-120B | 93 | 97.8% | 0.986 | 93.3% | 97.0 / 96.7 / 100% | 474.5 / 839.0 (Groq) | $0.51 |
+| Hybrid (LoRA fast path at 0.995, else GPT-OSS) | 93 | 98.9% | 0.990 | 100% | 100 / 96.7 / 100% | 484.0 / 864.0 | $0.37 |
 
-**GPT-OSS-120B is not measured yet.** The free tier's 100 requests a day ran out on
-the RAG evaluation; 3 of 120 test messages are done. Rerunning the command continues
-from the cache. Until it finishes, there's no answer to "does the small model beat the
-LLM?", so the LLM stays the default router (`ROUTER=llm`).
+**GPT-OSS-120B has answered 93 of the 120 messages so far** (Groq's free tier: 100
+requests a day). The 27 left are 12 `goodbye` and 15 `other` messages, so the GPT and
+hybrid rows don't cover those two intents yet and are **not directly comparable** with
+the full-set TF-IDF and LoRA rows. Rerunning the command continues from the cache.
+Latency on CPU varies from run to run and machine to machine; the table is the latest
+run.
 
-Two things are already clear:
+What the numbers say so far:
 
+- **The LLM is clearly the better classifier.** 97.8% against 85.0% for LoRA. The small
+  model alone shouldn't replace it, so `ROUTER=llm` stays the default.
+- **The hybrid is a little more accurate than the LLM alone, and about 27% cheaper**
+  ($0.37 against $0.51 per 1,000 messages) on the 93 messages so far: 29.0% of them went
+  through the fast path, with no wrong fast-path decision. It is not faster at the
+  median, because most turns still call the LLM and also pay ~43 ms for the classifier.
+  The win is cost and one fewer network call on the turns that matter most.
+- **The one emergency the LLM missed was an error, not a wrong guess.** For "My wife is
+  having severe chest pain and sweating." GPT-OSS returned a language value outside the
+  schema, Groq rejected the call (HTTP 400), and the router node turns any error into
+  `other`, which asks the caller to repeat. Here the emergency keyword check catches it
+  first ("chest pain"), so the caller still hears 108 / 112. The fast path also catches
+  it. A message with no keyword would not be caught; that's worth fixing separately.
 - **LoRA beats TF-IDF on Hindi** (85% vs. 70%), where character n-grams from 1,182
   examples don't generalise and the pretrained multilingual encoder does. On English
-  TF-IDF is as good.
-- **Both are about 80% on Hinglish**, the hardest language: Roman-script Hindi has no
-  fixed spelling and mixes in English words.
+  TF-IDF is as good. Both are about 80% on Hinglish, the hardest language for them.
 
 Dev accuracy stopped improving after epoch 3 (0.73–0.79 from there,
 `models/intent-lora/training_info.json`), while training loss kept falling. The model is
@@ -96,8 +110,8 @@ at or above a confidence threshold, and never while a booking is open:
 - **Tuned on dev only.** The test set is used once, for the table.
 
 On the 120 test messages, at 0.995 the fast path takes **27.5%** of messages with **no
-wrong decision**. Those turns would skip a GPT-OSS call (562 ms median over the 3 calls
-measured so far) and cost only the classifier (35 ms median on CPU).
+wrong decision**. Those turns skip a GPT-OSS call (474.5 ms median) and cost only the
+classifier (43.0 ms median on CPU).
 
 The emergency keyword check (`safety.py`) still runs before any router, so a missed
 emergency here is the second line of defence failing, not the first. The table above
