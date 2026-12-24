@@ -19,3 +19,48 @@
 {"key": "hg-13|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "vaccination card requirement", "ms": 369, "tokens_in": 1279, "tokens_out": 128, "rate_limit_retries": 0}
 {"key": "hg-16|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "dengue test report timing", "ms": 331, "tokens_in": 1278, "tokens_out": 116, "rate_limit_retries": 0}
 {"key": "hg-19|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "clinic canteen", "ms": 613, "tokens_in": 1275, "tokens_out": 122, "rate_limit_retries": 0}
+{"key": "en-02|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "credit card payment", "ms": 412, "tokens_in": 1275, "tokens_out": 116, "rate_limit_retries": 0}
+{"key": "en-03|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "clinic open Sunday", "ms": 528, "tokens_in": 1275, "tokens_out": 136, "rate_limit_retries": 0}
+{"key": "en-05|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "clinic car parking", "ms": 374, "tokens_in": 1276, "tokens_out": 115, "rate_limit_retries": 0}
+{"key": "en-06|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "fast before lipid profile test", "ms": 394, "tokens_in": 1279, "tokens_out": 122, "rate_limit_retries": 0}
+{"key": "en-08|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "cashless treatment health insurance", "ms": 697, "tokens_in": 1279, "tokens_out": 127, "rate_limit_retries": 0}
+{"key": "en-09|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "insurance claim documents required", "ms": 429, "tokens_in": 1278, "tokens_out": 120, "rate_limit_retries": 0}
+{"key": "en-11|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "HbA1c test cost", "ms": 425, "tokens_in": 1279, "tokens_out": 151, "rate_limit_retries": 0}
+{"key": "en-12|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "home sample collection cost", "ms": 389, "tokens_in": 1281, "tokens_out": 117, "rate_limit_retries": 0}
+{"key": "en-14|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "Dr. Priya Iyer languages spoken", "ms": 697, "tokens_in": 1279, "tokens_out": 137, "rate_limit_retries": 0}
+{"key": "en-15|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "clinic laser hair removal", "ms": 379, "tokens_in": 1276, "tokens_out": 117, "rate_limit_retries": 0}
+{"key": "en-17|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "clinic closed Diwali", "ms": 440, "tokens_in": 1276, "tokens_out": 137, "rate_limit_retries": 0}
+{"key": "en-18|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "free sugar test camp", "ms": 607, "tokens_in": 1276, "tokens_out": 149, "rate_limit_retries": 0}
+{"key": "en-20|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "Dr. Anjali Sharma consultation fee", "ms": 705, "tokens_in": 1279, "tokens_out": 187, "rate_limit_retries": 0}
+{"key": "en-21|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "waiting room Wi-Fi password", "ms": 386, "tokens_in": 1279, "tokens_out": 145, "rate_limit_retries": 0}
+{"key": "en-22|7363d11ad41a", "intent": "faq", "lang": "en", "search_query": "clinic years running", "ms": 419, "tokens_in": 1277, "tokens_out": 157, "rate_limit_retries": 0}
+{"key": "hi-02|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "clinic open on Sunday", "ms": 387, "tokens_in": 1279, "tokens_out": 144, "rate_limit_retries": 0}
+{"key": "hi-03|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "clinic address", "ms": 752, "tokens_in": 1277, "tokens_out": 130, "rate_limit_retries": 0}
+{"key": "hi-05|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "urine sample collection procedure", "ms": 424, "tokens_in": 1279, "tokens_out": 109, "rate_limit_retries": 0}
+{"key": "hi-06|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "cashless insurance", "ms": 431, "tokens_in": 1281, "tokens_out": 125, "rate_limit_retries": 0}
+{"key": "hi-08|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "thyroid report availability", "ms": 423, "tokens_in": 1279, "tokens_out": 109, "rate_limit_retries": 0}
+{"key": "hi-09|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "X-ray facility at clinic", "ms": 649, "tokens_in": 1279, "tokens_out": 131, "rate_limit_retries": 0}
+{"key": "hi-11|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "clinic holi closed", "ms": 430, "tokens_in": 1279, "tokens_out": 136, "rate_limit_retries": 0}
+{"key": "hi-12|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "clinic complaint procedure", "ms": 381, "tokens_in": 1276, "tokens_out": 130, "rate_limit_retries": 0}
+{"key": "hi-14|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "wheelchair availability at clinic", "ms": 497, "tokens_in": 1281, "tokens_out": 130, "rate_limit_retries": 0}
+{"key": "hi-15|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "medical certificate fee", "ms": 602, "tokens_in": 1280, "tokens_out": 123, "rate_limit_retries": 0}
+{"key": "hi-17|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "pharmacy near clinic", "ms": 440, "tokens_in": 1277, "tokens_out": 147, "rate_limit_retries": 0}
+{"key": "hi-18|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "Dr. Priya Iyer consultation fee", "ms": 383, "tokens_in": 1283, "tokens_out": 134, "rate_limit_retries": 0}
+{"key": "hi-20|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "clinic owner", "ms": 376, "tokens_in": 1277, "tokens_out": 133, "rate_limit_retries": 0}
+{"key": "hi-21|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "online video consultation", "ms": 679, "tokens_in": 1280, "tokens_out": 126, "rate_limit_retries": 0}
+{"key": "hi-22|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "blood donation camp date", "ms": 469, "tokens_in": 1282, "tokens_out": 127, "rate_limit_retries": 0}
+{"key": "hg-02|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "UPI payment at clinic", "ms": 442, "tokens_in": 1274, "tokens_out": 139, "rate_limit_retries": 0}
+{"key": "hg-03|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "clinic Saturday evening opening hours", "ms": 396, "tokens_in": 1278, "tokens_out": 130, "rate_limit_retries": 0}
+{"key": "hg-05|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "how to reach clinic by bus", "ms": 663, "tokens_in": 1277, "tokens_out": 134, "rate_limit_retries": 0}
+{"key": "hg-06|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "sugar test fasting hours", "ms": 408, "tokens_in": 1285, "tokens_out": 120, "rate_limit_retries": 0}
+{"key": "hg-08|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "insurance claim bill", "ms": 349, "tokens_in": 1277, "tokens_out": 124, "rate_limit_retries": 0}
+{"key": "hg-09|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "company health card acceptance", "ms": 357, "tokens_in": 1274, "tokens_out": 134, "rate_limit_retries": 0}
+{"key": "hg-11|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "ECG charge", "ms": 573, "tokens_in": 1276, "tokens_out": 124, "rate_limit_retries": 0}
+{"key": "hg-12|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "treadmill test", "ms": 386, "tokens_in": 1277, "tokens_out": 125, "rate_limit_retries": 0}
+{"key": "hg-14|7363d11ad41a", "intent": "faq", "lang": "hi", "search_query": "skin biopsy report turnaround time", "ms": 386, "tokens_in": 1278, "tokens_out": 157, "rate_limit_retries": 0}
+{"key": "hg-15|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "Dr. Anjali Sharma home visit", "ms": 401, "tokens_in": 1280, "tokens_out": 155, "rate_limit_retries": 0}
+{"key": "hg-17|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "send medical reports via WhatsApp", "ms": 736, "tokens_in": 1278, "tokens_out": 136, "rate_limit_retries": 0}
+{"key": "hg-18|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "Dr. Rohan Mehta consultation fee", "ms": 548, "tokens_in": 1278, "tokens_out": 133, "rate_limit_retries": 0}
+{"key": "hg-20|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "Ayurvedic treatment availability at clinic", "ms": 433, "tokens_in": 1281, "tokens_out": 131, "rate_limit_retries": 0}
+{"key": "hg-21|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "monthly parking pass", "ms": 435, "tokens_in": 1277, "tokens_out": 126, "rate_limit_retries": 0}
+{"key": "hg-22|7363d11ad41a", "intent": "faq", "lang": "hinglish", "search_query": "clinic GST number", "ms": 780, "tokens_in": 1275, "tokens_out": 125, "rate_limit_retries": 0}

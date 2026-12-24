@@ -1,6 +1,6 @@
 {
   "test_messages": 120,
-  "gpt_answered": 93,
+  "gpt_answered": 120,
   "train_examples": 1182,
   "dev_examples": 48,
   "threshold_tuned_on_dev": 0.995,
@@ -17,11 +17,11 @@
       "emergency_recall": 1.0,
       "emergency_recall_with_keyword_check": 1.0,
       "missed_emergencies": [],
-      "latency_ms_median": 2.8402774998994573,
-      "latency_ms_p95": 6.950706999759859,
+      "latency_ms_median": 1.3413859996944666,
+      "latency_ms_p95": 5.420602999947732,
       "cost_per_1000_usd": 0.0,
       "hardware": "CPU (x86_64, 4 threads), no GPU",
-      "training": "6.0 s on CPU (x86_64, 4 threads), no GPU"
+      "training": "4.9 s on CPU (x86_64, 4 threads), no GPU"
     },
     "XLM-R base + LoRA": {
       "n": 120,
@@ -35,8 +35,8 @@
       "emergency_recall": 1.0,
       "emergency_recall_with_keyword_check": 1.0,
       "missed_emergencies": [],
-      "latency_ms_median": 42.989102000092316,
-      "latency_ms_p95": 63.58462300022438,
+      "latency_ms_median": 32.37388100001226,
+      "latency_ms_p95": 40.768282000044564,
       "cost_per_1000_usd": 0.0,
       "hardware": "CPU (x86_64, 4 threads), no GPU",
       "training": "1187 s on CPU: x86_64, 4 threads",
@@ -44,46 +44,46 @@
       "fast_path_errors": []
     },
     "GPT-OSS-120B (production router)": {
-      "n": 93,
-      "accuracy": 0.978494623655914,
-      "macro_f1": 0.985539488320356,
+      "n": 120,
+      "accuracy": 0.95,
+      "macro_f1": 0.9501703281423804,
       "accuracy_by_language": {
-        "en": 0.9696969696969697,
-        "hi": 0.9666666666666667,
-        "hinglish": 1.0
+        "en": 0.95,
+        "hi": 0.925,
+        "hinglish": 0.975
       },
       "emergency_recall": 0.9333333333333333,
       "emergency_recall_with_keyword_check": 1.0,
       "missed_emergencies": [
         "My wife is having severe chest pain and sweating."
       ],
-      "latency_ms_median": 474.5,
-      "latency_ms_p95": 839,
+      "latency_ms_median": 475,
+      "latency_ms_p95": 841,
       "failed_calls": [
         "My wife is having severe chest pain and sweating."
       ],
-      "cost_per_1000_usd": 0.5089192473118279,
+      "cost_per_1000_usd": 0.5083991666666667,
       "hardware": "Groq API",
       "training": "none (prompted)"
     },
     "Hybrid: LoRA fast path at 0.995, else GPT-OSS-120B": {
-      "n": 93,
-      "accuracy": 0.989247311827957,
-      "macro_f1": 0.9904655966947402,
+      "n": 120,
+      "accuracy": 0.9666666666666667,
+      "macro_f1": 0.9664048718553724,
       "accuracy_by_language": {
-        "en": 1.0,
-        "hi": 0.9666666666666667,
-        "hinglish": 1.0
+        "en": 0.975,
+        "hi": 0.95,
+        "hinglish": 0.975
       },
       "emergency_recall": 1.0,
       "emergency_recall_with_keyword_check": 1.0,
       "missed_emergencies": [],
-      "latency_ms_median": 483.9891020000923,
-      "latency_ms_p95": 863.9891020000923,
-      "cost_per_1000_usd": 0.3700513978494624,
+      "latency_ms_median": 469.87388100001226,
+      "latency_ms_p95": 853.3738810000123,
+      "cost_per_1000_usd": 0.3752996666666667,
       "hardware": "CPU (x86_64, 4 threads), no GPU + Groq API",
       "training": "as LoRA",
-      "llm_calls_saved": 0.2903225806451613
+      "llm_calls_saved": 0.275
     }
   }
 }

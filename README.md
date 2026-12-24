@@ -241,25 +241,34 @@ of the LLM side has run.
 | vector + full-text | 0.94 | 0.86 | 136 |
 | vector + full-text + reranker | 1.00 | 1.00 | 3623 |
 
+On the **test split** (34 questions, `eval/results/rag_test_summary.md`) vector search
+alone keeps recall@5 at 1.00 with MRR 0.94 at 179 ms median; full-text search drops
+recall to 0.91; the full pipeline with the reranker and the rewritten query reaches
+MRR 1.00 at 3,808 ms.
+
 **Answers, dev split** (all 21 questions, judged by gpt-oss-20b): correctness 0.88,
 faithfulness 100%, refusal accuracy 100%, reply in the caller's script 95%, turn latency
 median 1,362 ms (p95 1,710 ms), $0.000945 per question. The judge has not been checked
-against human labels yet. Test split: not run yet.
+against human labels yet.
 
-**Intent router, test set** (`eval/results/router_comparison.md`; GPT-OSS-120B has
-answered 93 of the 120 messages so far, so its rows aren't yet comparable with the
-full-set rows):
+**Answers, test split** (28 of 45 so far: all English, 13 of 15 Hindi, no Hinglish
+yet): correctness 0.84, faithfulness 100%, refusal accuracy 100%, reply in the caller's
+script 86%, turn latency median 1,180 ms (p95 1,956 ms). The main failure: 4 of 13
+Hindi answers came back in Roman letters instead of Devanagari (docs/evaluation.md).
 
-| Router | n | accuracy | macro F1 | emergency recall | median ms | cost / 1,000 msgs |
-|---|---|---|---|---|---|---|
-| TF-IDF + logistic regression | 120 | 80.8% | 0.806 | 100% | 2.8 (CPU) | $0 |
-| XLM-RoBERTa base + LoRA | 120 | 85.0% | 0.851 | 100% | 43.0 (CPU) | $0 |
-| GPT-OSS-120B | 93 | 97.8% | 0.986 | 93.3% | 474.5 | $0.51 |
-| Hybrid: LoRA fast path, else GPT-OSS | 93 | 98.9% | 0.990 | 100% | 484.0 | $0.37 |
+**Intent router, test set** (120 messages, `eval/results/router_comparison.md`):
 
-The LLM is the better classifier, so it stays the default. With a dev-tuned threshold
-of 0.995 the LoRA fast path takes 27.5% of all 120 test messages with no wrong decision,
-which makes the hybrid cheaper than the LLM alone. GPT-OSS missed one emergency because
+| Router | accuracy | macro F1 | emergency recall | median ms | cost / 1,000 msgs |
+|---|---|---|---|---|---|
+| TF-IDF + logistic regression | 80.8% | 0.806 | 100% | 1.3 (CPU) | $0 |
+| XLM-RoBERTa base + LoRA | 85.0% | 0.851 | 100% | 32.4 (CPU) | $0 |
+| GPT-OSS-120B | 95.0% | 0.950 | 93.3% | 475.0 | $0.51 |
+| Hybrid: LoRA fast path, else GPT-OSS | 96.7% | 0.966 | 100% | 469.9 | $0.38 |
+
+The LLM is the better classifier by 10 points, so it stays the default. With a
+dev-tuned threshold of 0.995 the LoRA fast path takes 27.5% of the test messages with
+no wrong decision, which makes the hybrid 26% cheaper than the LLM alone at the same
+latency. GPT-OSS missed one emergency because
 its output broke the schema (the keyword check still catches that message; see
 docs/router.md).
 
@@ -270,11 +279,10 @@ docs/router.md).
 - **Evaluation sets need a human.** The RAG questions and the router's dev and test
   messages were written by the assistant; the router's training data is synthetic.
   Review them before quoting the numbers.
-- **The LLM side is only partly measured.** 27 of GPT-OSS-120B's router test messages,
-  the test split of the RAG evaluation and the judge's agreement with human labels are
-  pending.
+- **Partly measured.** 17 of the 45 RAG test answers (including every Hinglish one)
+  and the judge's agreement with human labels are pending.
 - **Language detection is the router's weak spot.** Some short English questions are
-  tagged Hinglish and answered in Hinglish, and one Hindi decline came out in Roman
+  tagged Hinglish and answered in Hinglish, and 5 of 20 Hindi answers came out in Roman
   letters (docs/evaluation.md).
 - **A router error becomes "please repeat".** If the LLM's output breaks the schema,
   the router treats the turn as `other`. For an emergency without a keyword that would
