@@ -11,7 +11,7 @@ and hands off to the front desk when it should.
 |---|---|---|
 | 1 | Project setup, database, text-only graph: greet → router (LLM) → FAQ / emergency / handoff, terminal chat | done |
 | 2 | Booking, reschedule and cancel, confirm step with `interrupt()`, Postgres checkpointer | done |
-| 3 | Hinglish test set, latency measurement, document search (RAG), evaluation, fine-tuned intent router | done (evaluation partly run, see Results) |
+| 3 | Hinglish test set, latency measurement, document search (RAG), evaluation, fine-tuned intent router | done |
 | 4 | Voice loop: FastAPI WebSocket, streaming speech-to-text and text-to-speech, barge-in | |
 | 5 | Phone line, SMS, Redis live call state, staff dashboard, deployment | |
 
@@ -242,19 +242,21 @@ of the LLM side has run.
 | vector + full-text + reranker | 1.00 | 1.00 | 3623 |
 
 On the **test split** (34 questions, `eval/results/rag_test_summary.md`) vector search
-alone keeps recall@5 at 1.00 with MRR 0.94 at 179 ms median; full-text search drops
+alone keeps recall@5 at 1.00 with MRR 0.94 at 200 ms median; full-text search drops
 recall to 0.91; the full pipeline with the reranker and the rewritten query reaches
-MRR 1.00 at 3,808 ms.
+MRR 1.00 at 5,135 ms (the test runs were on a slower machine than the dev runs).
 
 **Answers, dev split** (all 21 questions, judged by gpt-oss-20b): correctness 0.88,
 faithfulness 100%, refusal accuracy 100%, reply in the caller's script 95%, turn latency
 median 1,362 ms (p95 1,710 ms), $0.000945 per question. The judge has not been checked
 against human labels yet.
 
-**Answers, test split** (28 of 45 so far: all English, 13 of 15 Hindi, no Hinglish
-yet): correctness 0.84, faithfulness 100%, refusal accuracy 100%, reply in the caller's
-script 86%, turn latency median 1,180 ms (p95 1,956 ms). The main failure: 4 of 13
-Hindi answers came back in Roman letters instead of Devanagari (docs/evaluation.md).
+**Answers, test split** (all 45): correctness 0.87, faithfulness 100%, refusal accuracy
+98%, reply in the caller's script 87%, turn latency median 1,294 ms (p95 2,612 ms),
+$0.000942 per question. All 8 unanswerable questions were declined; one answerable
+Hinglish question was wrongly declined. The main failure: 7 of 22 Hindi answers across
+both splits came back in Roman letters instead of Devanagari, including every Hindi
+decline (docs/evaluation.md).
 
 **Intent router, test set** (120 messages, `eval/results/router_comparison.md`):
 
@@ -279,10 +281,10 @@ docs/router.md).
 - **Evaluation sets need a human.** The RAG questions and the router's dev and test
   messages were written by the assistant; the router's training data is synthetic.
   Review them before quoting the numbers.
-- **Partly measured.** 17 of the 45 RAG test answers (including every Hinglish one)
-  and the judge's agreement with human labels are pending.
+- **The judge isn't validated yet.** Its agreement with human labels needs 20+ labelled
+  answers in `eval/human_labels.jsonl`.
 - **Language detection is the router's weak spot.** Some short English questions are
-  tagged Hinglish and answered in Hinglish, and 5 of 20 Hindi answers came out in Roman
+  tagged Hinglish and answered in Hinglish, and 7 of 22 Hindi answers came out in Roman
   letters (docs/evaluation.md).
 - **A router error becomes "please repeat".** If the LLM's output breaks the schema,
   the router treats the turn as `other`. For an emergency without a keyword that would

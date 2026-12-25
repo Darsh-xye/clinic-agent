@@ -1,6 +1,6 @@
 # Evaluation of document answers (RAG)
 
-How the FAQ answers are measured, what the numbers are so far, and why the failures
+How the FAQ answers are measured, what the numbers are, and why the failures
 happen. Every number here comes from `eval/results/` and can be regenerated with:
 
 ```bash
@@ -19,7 +19,7 @@ which needs no API key.)
 | Part | Dev split (21 questions) | Test split (45 questions) |
 |---|---|---|
 | Retrieval ablation (local, no API) | done | done |
-| Answers + judge (Groq) | done | 28 of 45 done |
+| Answers + judge (Groq) | done | done |
 | Judge vs. human labels | waiting for your labels | waiting for your labels |
 
 The Groq free tier allows 100 requests a day for gpt-oss-120b. Every call is cached in
@@ -112,13 +112,16 @@ is the first time the test split was used; the default above was chosen before i
 
 | Search set-up | recall@5 | MRR | en MRR | hi MRR | hinglish MRR | median ms | p95 ms |
 |---|---|---|---|---|---|---|---|
-| vector, raw query (default) | 1.00 | 0.94 | 1.00 | 0.91 | 0.89 | 179 | 233 |
-| vector + fts, raw query | 0.91 | 0.77 | 0.81 | 0.65 | 0.85 | 189 | 264 |
-| vector + fts + rerank, raw query | 1.00 | 0.96 | 1.00 | 1.00 | 0.89 | 3453 | 4252 |
-| vector, rewrite + raw query | 1.00 | 0.93 | 0.96 | 0.91 | 0.91 | 202 | 257 |
-| vector + fts, rewrite + raw query | 0.94 | 0.88 | 0.85 | 0.91 | 0.89 | 194 | 242 |
-| vector + fts + rerank, rewrite + raw query | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 3808 | 4204 |
-| vector + fts + rerank (10 candidates), rewrite + raw | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1838 | 2188 |
+| vector, raw query (default) | 1.00 | 0.94 | 1.00 | 0.91 | 0.89 | 200 | 282 |
+| vector + fts, raw query | 0.91 | 0.77 | 0.81 | 0.65 | 0.85 | 255 | 380 |
+| vector + fts + rerank, raw query | 1.00 | 0.96 | 1.00 | 1.00 | 0.89 | 4649 | 5530 |
+| vector, rewrite + raw query | 1.00 | 0.93 | 0.96 | 0.91 | 0.91 | 370 | 452 |
+| vector + fts, rewrite + raw query | 0.94 | 0.88 | 0.85 | 0.91 | 0.89 | 326 | 443 |
+| vector + fts + rerank, rewrite + raw query | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 5135 | 6120 |
+| vector + fts + rerank (10 candidates), rewrite + raw | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 2832 | 3445 |
+
+The test runs were on a different (slower) machine from the dev runs, so compare
+latencies within a table, not across them.
 
 **The dev decision holds.** Vector search alone still finds every relevant document in
 the top 5. Its MRR drops to 0.94 because in four questions the right document is second
@@ -127,7 +130,12 @@ or third, not first (`eval/results/rag_test_retrieval.jsonl`): hi-02 (Sunday hou
 a sugar test: `hi-diabetes-camp` first, the right one third) and hg-11 (ECG charge:
 `services-ecg` first, the price list second). The LLM sees the top 4 chunks, so the
 right section reached it every time. Only the full pipeline gets every one first, at
-about 20 times the cost in time.
+about 25 times the cost in time.
+
+Rank still matters a little: for hg-06 the right section was the 4th chunk shown, behind
+the diabetes camp and two price lists, and the model declined instead of answering
+(see the test answers below). It is the one case on either split where the reranker,
+which puts the fasting section first, might have changed the answer (not tested).
 
 **Full-text search fails the same way as on dev, from the other side.** en-17 ("Is the
 clinic closed on Diwali?") and en-18 ("Is there a free sugar test camp?") are English
@@ -169,37 +177,43 @@ was answered. 7 questions per language is too few to call one language better.
   some short English questions after a Hinglish greeting. The router comparison
   (Phase 3) measures intents, not this.
 
-## Answers (test, 28 of 45 so far)
+## Answers (test, all 45)
 
-From `eval/results/rag_test_summary.md`. The other 17 (the last 2 Hindi questions and
-all 15 Hinglish ones) are waiting for Groq's daily limit:
+From `eval/results/rag_test_summary.md`:
 
 | Language | n | correctness | faithfulness | refusal accuracy | reply in caller's script | turn ms median | p95 | cost / query (USD) |
 |---|---|---|---|---|---|---|---|---|
 | en | 15 | 0.83 | 100% | 100% | 100% | 1180 | 1989 | 0.000932 |
-| hi | 13 | 0.85 | 100% | 100% | 69% | 1170 | 1908 | 0.000938 |
-| all | 28 | 0.84 | 100% | 100% | 86% | 1180 | 1956 | 0.000935 |
+| hi | 15 | 0.87 | 100% | 100% | 60% | 1272 | 2642 | 0.000939 |
+| hinglish | 15 | 0.90 | 100% | 93% | 100% | 1472 | 2639 | 0.000954 |
+| all | 45 | 0.87 | 100% | 98% | 87% | 1294 | 2612 | 0.000942 |
 
-No answer was marked wrong or unfaithful, and every unanswerable question so far was
-declined.
+Every one of the 8 unanswerable test questions was declined. Faithfulness is 100%: the
+judge found no claim that wasn't in the chunks or SQL facts. One answer was wrong.
 
 ### Failures
 
-- **Hindi answers in Roman letters (4 of 13).** hi-15 (medical certificate fee), hi-17
-  (pharmacy nearby), hi-18 (Dr. Iyer's fee) and hi-20 (who owns the clinic,
-  correctly declined) were all routed as Hindi, and the prompt says "written in
-  Devanagari script", but the answers came back as Roman-script Hindi, e.g. "Dr. Priya
-  Iyer ki consultation fee 800 rupees hai." With hi-19 on dev, that's **5 of 20 Hindi
-  answers**: the biggest problem this evaluation found. Likely causes: the call opens
+- **Hindi answers in Roman letters (6 of 15).** hi-15 (medical certificate fee),
+  hi-17 (pharmacy nearby), hi-18 (Dr. Iyer's fee), and the three declines hi-20 (who
+  owns the clinic), hi-21 (video consultation) and hi-22 (blood donation camp). All six
+  were routed as Hindi, and the prompt says "written in Devanagari script", but they
+  came back as Roman-script Hindi, e.g. "Dr. Priya Iyer ki consultation fee 800 rupees
+  hai." With hi-19 on dev, that's **7 of 22 Hindi answers**, the biggest problem this
+  evaluation found. **Every Hindi decline (4 of 4) was in Roman letters**; normal Hindi
+  answers go wrong less often (3 of 18). The cause isn't established: the call opens
   with a Roman-script greeting, and the records the model reads (doctor names,
-  "consultation fee") are in English. A fix to try, then re-measure on dev: check the
-  script of a Hindi answer in the faq node and, if it has no Devanagari, ask the LLM
-  once more to rewrite it in Devanagari.
-- **Correct but short (8 "partial").** en-02, en-05, en-06, en-12, en-17, hi-03, hi-12
-  and hi-14: each answer is right but leaves out a detail from the expected answer
-  (two-wheeler parking, the 7–10 AM window for home collection, "the day after Diwali"
-  too). Same pattern as dev. "The day after Diwali" is the only one a caller would
-  miss.
+  "consultation fee") are in English. A fix to try, then re-measure on dev: in the faq
+  node, if a Hindi answer has no Devanagari, ask the LLM once more to rewrite it in
+  Devanagari.
+- **One wrong answer: a false decline.** hg-06, "sugar test ke liye kitne ghante
+  bhookha rehna hai?": the fasting section was the 4th chunk shown (see above), and the
+  model said it didn't have the information. This is the only answerable question on
+  either split that was declined.
+- **Correct but short (10 "partial").** en-02, en-05, en-06, en-12, en-17, hi-03,
+  hi-12, hi-14, hi-15 and hg-08: each answer is right but leaves out a detail from the
+  expected answer (two-wheeler parking, the 7–10 AM window for home collection, "the
+  day after Diwali" too, the documents an insurance claim needs). Same pattern as dev.
+  "The day after Diwali" and the insurance documents are the ones a caller would miss.
 
 ## The judge
 

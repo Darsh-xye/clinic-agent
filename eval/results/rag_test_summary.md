@@ -10,23 +10,24 @@ Answerable questions with at least one relevant document (questions answered onl
 
 | Search set-up | n | recall@5 | MRR | en R@5 / MRR | hi R@5 / MRR | hinglish R@5 / MRR | search ms median | p95 |
 |---|---|---|---|---|---|---|---|---|
-| vector, raw query | 34 | 1.00 | 0.94 | 1.00 / 1.00 | 1.00 / 0.91 | 1.00 / 0.89 | 179 | 233 |
-| vector + fts, raw query | 34 | 0.91 | 0.77 | 0.83 / 0.81 | 0.91 / 0.65 | 1.00 / 0.85 | 189 | 264 |
-| vector + fts + rerank, raw query | 34 | 1.00 | 0.96 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 0.89 | 3453 | 4252 |
-| vector, rewrite + raw query | 34 | 1.00 | 0.93 | 1.00 / 0.96 | 1.00 / 0.91 | 1.00 / 0.91 | 202 | 257 |
-| vector + fts, rewrite + raw query | 34 | 0.94 | 0.88 | 0.83 / 0.85 | 1.00 / 0.91 | 1.00 / 0.89 | 194 | 242 |
-| vector + fts + rerank, rewrite + raw query | 34 | 1.00 | 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 3808 | 4204 |
-| vector + fts + rerank (10 candidates), rewrite + raw query | 34 | 1.00 | 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1838 | 2188 |
+| vector, raw query | 34 | 1.00 | 0.94 | 1.00 / 1.00 | 1.00 / 0.91 | 1.00 / 0.89 | 200 | 282 |
+| vector + fts, raw query | 34 | 0.91 | 0.77 | 0.83 / 0.81 | 0.91 / 0.65 | 1.00 / 0.85 | 255 | 380 |
+| vector + fts + rerank, raw query | 34 | 1.00 | 0.96 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 0.89 | 4649 | 5530 |
+| vector, rewrite + raw query | 34 | 1.00 | 0.93 | 1.00 / 0.96 | 1.00 / 0.91 | 1.00 / 0.91 | 370 | 452 |
+| vector + fts, rewrite + raw query | 34 | 0.94 | 0.88 | 0.83 / 0.85 | 1.00 / 0.91 | 1.00 / 0.89 | 326 | 443 |
+| vector + fts + rerank, rewrite + raw query | 34 | 1.00 | 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 5135 | 6120 |
+| vector + fts + rerank (10 candidates), rewrite + raw query | 34 | 1.00 | 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 1.00 / 1.00 | 2832 | 3445 |
 
 ## Answers
 
-28 of 45 questions answered and judged. Correctness: judge's score, correct = 1, partial = 0.5. Refusal accuracy: the answerable flag matches the label. Turn = router + search + answer, without rate-limit waits. Cost: Groq prices in eval/prices.json; the judge is not included.
+45 of 45 questions answered and judged. Correctness: judge's score, correct = 1, partial = 0.5. Refusal accuracy: the answerable flag matches the label. Turn = router + search + answer, without rate-limit waits. Cost: Groq prices in eval/prices.json; the judge is not included.
 
 | Language | n | correctness | faithfulness | refusal accuracy | declined unanswerable | answered answerable | routed to faq | reply in caller's script | turn ms median | p95 | cost / query (USD) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | en | 15 | 0.83 | 100% | 100% | 100% | 100% | 100% | 100% | 1180 | 1989 | 0.000932 |
-| hi | 13 | 0.85 | 100% | 100% | 100% | 100% | 100% | 69% | 1170 | 1908 | 0.000938 |
-| all | 28 | 0.84 | 100% | 100% | 100% | 100% | 100% | 86% | 1180 | 1956 | 0.000935 |
+| hi | 15 | 0.87 | 100% | 100% | 100% | 100% | 100% | 60% | 1272 | 2642 | 0.000939 |
+| hinglish | 15 | 0.90 | 100% | 93% | 100% | 92% | 100% | 100% | 1472 | 2639 | 0.000954 |
+| all | 45 | 0.87 | 100% | 98% | 100% | 97% | 100% | 87% | 1294 | 2612 | 0.000942 |
 
 ## LLM judge against human labels
 
